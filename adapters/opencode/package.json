@@ -1,0 +1,14 @@
+{
+  "name": "@whisper/opencode",
+  "version": "0.1.0",
+  "description": "Whisper for OpenCode - keyless agent-identity verify/RDAP, plus routable /128 egress with your Whisper key.",
+  "type": "module",
+  "main": "index.mjs",
+  "exports": { ".": "./index.mjs" },
+  "files": ["index.mjs", "mcp-bridge.mjs", "WHISPER.md", "whisper.meta.json", "README.md"],
+  "keywords": ["opencode", "whisper", "agent-identity", "ipv6", "egress", "mcp"],
+  "license": "MIT",
+  "author": "Whisper Security (https://whisper.online)",
+  "homepage": "https://whisper.online",
+  "repository": { "type": "git", "url": "https://github.com/whisper-sec/whisper-adapters" }
+}

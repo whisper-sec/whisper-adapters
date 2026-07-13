@@ -1,0 +1,25 @@
+{
+  "name": "whisper",
+  "version": "0.1.0",
+  "description": "Whisper for OpenClaw - keyless agent-identity verify/RDAP, plus routable /128 egress with your Whisper key.",
+  "type": "module",
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "files": ["dist", "src", "WHISPER.md", "whisper.meta.json", "README.md"],
+  "scripts": {
+    "build": "tsc -p tsconfig.json"
+  },
+  "openclaw": {
+    "kind": "plugin",
+    "displayName": "Whisper",
+    "entry": "dist/index.js"
+  },
+  "keywords": ["openclaw", "clawhub", "whisper", "agent-identity", "ipv6", "egress", "mcp"],
+  "license": "MIT",
+  "author": "Whisper Security (https://whisper.online)",
+  "homepage": "https://whisper.online",
+  "repository": { "type": "git", "url": "https://github.com/whisper-sec/whisper-adapters" },
+  "peerDependencies": {
+    "@openclaw/plugin-sdk": "*"
+  }
+}

@@ -1,0 +1,16 @@
+# Node
+node_modules/
+dist/
+*.tsbuildinfo
+
+# Python
+__pycache__/
+*.pyc
+
+# Local / secrets - never commit
+.whisper/
+.env
+*.local
+
+# OS
+.DS_Store

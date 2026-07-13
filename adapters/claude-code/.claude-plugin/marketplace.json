@@ -1,0 +1,37 @@
+{
+  "name": "whisper",
+  "owner": {
+    "name": "Whisper Security",
+    "url": "https://whisper.online"
+  },
+  "metadata": {
+    "description": "Verify agent identities keyless; provision a routable /128 and source-bind egress with your Whisper key.",
+    "version": "0.1.0"
+  },
+  "plugins": [
+    {
+      "name": "whisper",
+      "source": "./",
+      "description": "Give any AI agent a real, routable, verifiable network identity - a Whisper IPv6 /128 it egresses from, and keyless tools to verify any peer.",
+      "version": "0.1.0",
+      "author": {
+        "name": "Whisper Security",
+        "url": "https://whisper.online"
+      },
+      "homepage": "https://whisper.online",
+      "license": "MIT",
+      "keywords": [
+        "whisper",
+        "agent-identity",
+        "ipv6",
+        "egress",
+        "rdap",
+        "dnssec",
+        "dane",
+        "mcp",
+        "networking",
+        "verification"
+      ]
+    }
+  ]
+}
