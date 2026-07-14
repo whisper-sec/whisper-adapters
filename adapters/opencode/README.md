@@ -3,31 +3,32 @@
 Give an OpenCode agent a real, routable, verifiable Whisper network identity.
 
 <!-- STATUS -->
-> **Status: ⚪ Staged** - planned; not yet published to its own registry, so the one-liner below will not work until that channel is validated and published. Rolling out. Publishing npm @whisper/opencode after a live-OpenCode e2e; the native MCP snippet works today.
+> **Status: ⚪ Staged** - no one-command registry install yet; the adapter's REAL add-step (a config snippet or a manual UI step) is shipped and documented in the channel's README. Rolling out one-command installs channel by channel. The native MCP snippet in opencode.json works today (8 tools, egress proven); the npm @whisper/opencode plugin is fixed and pending publish.
 <!-- /STATUS -->
 
-## Install (one line)
+## Add it - native MCP (works today, zero code)
 
-Add the plugin to your project's `opencode.json`:
-
-```json
-{
-  "plugin": ["@whisper/opencode"]
-}
-```
-
-**Prerequisite:** the `whisper` CLI on your PATH (`curl -fsSL https://get.whisper.online | sh`).
-
-## Zero-code alternative (native MCP)
-
-OpenCode speaks MCP natively - if you only want the tools (no egress lifecycle), skip the plugin
-and add the server directly to `opencode.json`:
+OpenCode speaks MCP natively. Add the `whisper mcp` server directly to your `opencode.json` - this
+is the zero-config path and works today (8 tools with a key, `/128` egress proven):
 
 ```json
 {
   "mcp": {
     "whisper": { "type": "local", "command": ["whisper", "mcp"], "enabled": true }
   }
+}
+```
+
+**Prerequisite:** the `whisper` CLI on your PATH (`curl -fsSL https://get.whisper.online | sh`).
+
+## Native plugin (staged)
+
+The `@whisper/opencode` plugin adds the same tools plus an egress lifecycle hook. It is fixed and
+pending an npm publish; once published, add it to your project's `opencode.json`:
+
+```json
+{
+  "plugin": ["@whisper/opencode"]
 }
 ```
 

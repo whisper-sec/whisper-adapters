@@ -10,5 +10,11 @@
   "license": "MIT",
   "author": "Whisper Security (https://whisper.online)",
   "homepage": "https://whisper.online",
-  "repository": { "type": "git", "url": "https://github.com/whisper-sec/whisper-adapters" }
+  "repository": { "type": "git", "url": "https://github.com/whisper-sec/whisper-adapters" },
+  "peerDependencies": {
+    "@opencode-ai/plugin": ">=1.0.0"
+  },
+  "peerDependenciesMeta": {
+    "@opencode-ai/plugin": { "optional": true }
+  }
 }

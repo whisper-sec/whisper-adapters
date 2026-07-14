@@ -6,6 +6,7 @@
 # forwards calls here - one mechanism, no re-implemented Whisper protocol.
 
 import json
+import os
 import shutil
 import subprocess
 from typing import Any, Dict, List
@@ -13,6 +14,7 @@ from typing import Any, Dict, List
 _CMD = "whisper"
 _INIT = {"jsonrpc": "2.0", "id": "init", "method": "initialize",
          "params": {"protocolVersion": "2024-11-05"}}
+_INITIALIZED = {"jsonrpc": "2.0", "method": "notifications/initialized"}
 
 
 def on_path() -> bool:
@@ -20,10 +22,14 @@ def on_path() -> bool:
 
 
 def has_key() -> bool:
-    if not on_path():
-        return False
-    return subprocess.run([_CMD, "whoami"], stdout=subprocess.DEVNULL,
-                          stderr=subprocess.DEVNULL).returncode == 0
+    """A Whisper key is present iff WHISPER_API_KEY is set OR the `whisper login` key file exists.
+
+    (`whisper whoami` is not a command - never shell it.)
+    """
+    if (os.environ.get("WHISPER_API_KEY") or "").strip():
+        return True
+    cfg = os.environ.get("XDG_CONFIG_HOME") or os.path.join(os.path.expanduser("~"), ".config")
+    return os.path.isfile(os.path.join(cfg, "whisper-ns", "key"))
 
 
 def _rpc(requests: List[Dict[str, Any]]) -> Dict[str, Any]:
@@ -47,13 +53,13 @@ def _rpc(requests: List[Dict[str, Any]]) -> Dict[str, Any]:
 
 
 def list_tools() -> List[Dict[str, Any]]:
-    r = _rpc([_INIT, {"jsonrpc": "2.0", "id": "list", "method": "tools/list"}])
+    r = _rpc([_INIT, _INITIALIZED, {"jsonrpc": "2.0", "id": "list", "method": "tools/list"}])
     return r.get("list", {}).get("result", {}).get("tools", [])
 
 
 def call_tool(name: str, args: Dict[str, Any]) -> str:
-    r = _rpc([_INIT, {"jsonrpc": "2.0", "id": "call", "method": "tools/call",
-                      "params": {"name": name, "arguments": args or {}}}])
+    r = _rpc([_INIT, _INITIALIZED, {"jsonrpc": "2.0", "id": "call", "method": "tools/call",
+                                    "params": {"name": name, "arguments": args or {}}}])
     res = r.get("call", {}).get("result")
     if not res:
         raise RuntimeError(f"no result from whisper tool {name}")

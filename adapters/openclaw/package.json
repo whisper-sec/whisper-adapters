@@ -5,21 +5,33 @@
   "type": "module",
   "main": "dist/index.js",
   "types": "dist/index.d.ts",
-  "files": ["dist", "src", "WHISPER.md", "whisper.meta.json", "README.md"],
+  "files": ["dist", "openclaw.plugin.json", "WHISPER.md", "whisper.meta.json", "README.md"],
   "scripts": {
-    "build": "tsc -p tsconfig.json"
+    "build": "tsc -p tsconfig.json",
+    "plugin:build": "npm run build && openclaw plugins build --entry ./dist/index.js",
+    "plugin:validate": "npm run build && openclaw plugins validate --entry ./dist/index.js"
   },
   "openclaw": {
-    "kind": "plugin",
-    "displayName": "Whisper",
-    "entry": "dist/index.js"
+    "extensions": ["./dist/index.js"],
+    "runtimeExtensions": ["./dist/index.js"],
+    "compat": { "pluginApi": ">=2026.5.17" }
   },
   "keywords": ["openclaw", "clawhub", "whisper", "agent-identity", "ipv6", "egress", "mcp"],
   "license": "MIT",
   "author": "Whisper Security (https://whisper.online)",
   "homepage": "https://whisper.online",
   "repository": { "type": "git", "url": "https://github.com/whisper-sec/whisper-adapters" },
+  "dependencies": {
+    "typebox": "^1.1.38"
+  },
   "peerDependencies": {
-    "@openclaw/plugin-sdk": "*"
+    "openclaw": ">=2026.5.17"
+  },
+  "peerDependenciesMeta": {
+    "openclaw": { "optional": true }
+  },
+  "devDependencies": {
+    "openclaw": ">=2026.5.17",
+    "typescript": "^5.9.0"
   }
 }

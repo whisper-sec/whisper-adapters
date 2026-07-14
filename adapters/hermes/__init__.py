@@ -26,13 +26,15 @@ def register(agent: Any) -> None:
                 return tools.handle(tool_name, kwargs)
             return _handler
 
-        # Support both the common Hermes registration shapes; fall back gracefully.
-        handler = _make_handler(name)
-        if hasattr(agent, "register_tool"):
-            agent.register_tool(name=name, description=spec["description"],
-                                parameters=spec["parameters"], handler=handler)
-        elif hasattr(agent, "add_tool"):
-            agent.add_tool(spec, handler)
+        # Hermes' real signature is register_tool(name, toolset, schema, handler, description=...).
+        # The JSON-schema goes in `schema` (NOT `parameters`), and every tool needs a `toolset`.
+        agent.register_tool(
+            name=name,
+            toolset="whisper",
+            schema=spec["parameters"],
+            handler=_make_handler(name),
+            description=spec["description"],
+        )
 
     _bridge.ensure_egress()
 

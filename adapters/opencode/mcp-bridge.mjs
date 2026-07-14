@@ -39,14 +39,15 @@ function rpc(requests) {
 }
 
 const init = { jsonrpc: '2.0', id: 'init', method: 'initialize', params: { protocolVersion: '2024-11-05' } };
+const initialized = { jsonrpc: '2.0', method: 'notifications/initialized' };
 
 export async function list() {
-  const r = await rpc([init, { jsonrpc: '2.0', id: 'list', method: 'tools/list' }]);
+  const r = await rpc([init, initialized, { jsonrpc: '2.0', id: 'list', method: 'tools/list' }]);
   return r.list?.result?.tools ?? [];
 }
 
 export async function call(name, args = {}) {
-  const r = await rpc([init, { jsonrpc: '2.0', id: 'call', method: 'tools/call', params: { name, arguments: args } }]);
+  const r = await rpc([init, initialized, { jsonrpc: '2.0', id: 'call', method: 'tools/call', params: { name, arguments: args } }]);
   const res = r.call?.result;
   if (!res) throw new Error(`no result from whisper tool ${name}`);
   const text = (res.content || []).map((c) => c.text).join('\n');

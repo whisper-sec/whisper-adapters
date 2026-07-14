@@ -1,0 +1,26 @@
+{
+  "id": "whisper",
+  "name": "Whisper",
+  "description": "Give an OpenClaw agent a real, routable, verifiable Whisper network identity - keyless verify/RDAP for any peer, and with a Whisper API key the full control plane + /128 egress.",
+  "version": "0.1.0",
+  "configSchema": {
+    "type": "object",
+    "properties": {},
+    "additionalProperties": false
+  },
+  "activation": {
+    "onStartup": true
+  },
+  "contracts": {
+    "tools": [
+      "whisper_verify",
+      "whisper_rdap",
+      "whisper_register",
+      "whisper_list",
+      "whisper_policy",
+      "whisper_logs",
+      "whisper_revoke",
+      "whisper_egress_config"
+    ]
+  }
+}

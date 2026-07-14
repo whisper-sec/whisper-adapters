@@ -4,18 +4,10 @@ Give a Hermes agent a real, routable, verifiable Whisper network identity - and,
 source-bind its host egress to a Whisper `/128`.
 
 <!-- STATUS -->
-> **Status: ⚪ Staged** - planned; not yet published to its own registry, so the one-liner below will not work until that channel is validated and published. Rolling out. Publishing to whisper-sec/whisper-hermes after a live-Hermes e2e; the MCP recipe works today.
+> **Status: ⚪ Staged** - no one-command registry install yet; the adapter's REAL add-step (a config snippet or a manual UI step) is shipped and documented in the channel's README. Rolling out one-command installs channel by channel. The MCP recipe (config-recipe.yaml → ~/.hermes/config.yaml) is proven end-to-end on Hermes v0.18.2; the native Python plugin is fixed and pending a packaged publish.
 <!-- /STATUS -->
 
-## Install - native plugin (one line)
-
-```
-hermes plugins install whisper-sec/whisper-hermes --enable
-```
-
-Then restart Hermes.
-
-## Install - MCP recipe (no plugin)
+## Add it - MCP recipe (works today, proven end-to-end)
 
 Hermes speaks MCP natively. Add the block from [`config-recipe.yaml`](./config-recipe.yaml) to
 `~/.hermes/config.yaml` under `mcp_servers` and restart - Hermes auto-registers each tool as
@@ -26,8 +18,16 @@ mcp_servers:
   whisper:
     command: whisper
     args: ["mcp"]
-    transport: stdio
 ```
+
+This route is proven end-to-end on self-hosted Hermes (2 keyless / 8 keyed tools, `/128` egress, a
+real agent loop routing a call to `whisper_verify`).
+
+## Native Python plugin (staged)
+
+The `whisper-sec/whisper-hermes` package (this directory) registers the same tools via Hermes'
+plugin API and brings egress up at load. It is fixed and pending a packaged publish - until then,
+use the MCP recipe above.
 
 **Prerequisite (both paths):** the `whisper` CLI on your PATH
 (`curl -fsSL https://get.whisper.online | sh`).
@@ -35,10 +35,14 @@ mcp_servers:
 ## Two-tier (auth optional)
 
 - **No key:** `whisper_verify` / `whisper_rdap` - verify whether any address or hostname is a real
-  Whisper agent, and whose.
-- **With `WHISPER_API_KEY`** (or `whisper login`): the full control plane (`whisper_register`,
-  `whisper_list`, `whisper_policy`, `whisper_logs`, `whisper_revoke`, `whisper_egress_config`),
-  and the plugin brings host egress up through your `/128` at load.
+  Whisper agent, and whose (2 tools).
+- **With your key:** the full control plane (`whisper_register`, `whisper_list`, `whisper_policy`,
+  `whisper_logs`, `whisper_revoke`, `whisper_egress_config`) - 8 tools - plus `/128` egress.
+
+> **Giving the recipe your key:** Hermes does **not** forward your shell environment to MCP
+> subprocesses, so `export WHISPER_API_KEY=…` alone stays at the 2 keyless tools. Unlock the keyed
+> tier either by running `whisper login` once (a key file the CLI reads), **or** by adding an
+> `env:` block to the server in `config-recipe.yaml`.
 
 ## How it works
 
