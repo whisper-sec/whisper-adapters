@@ -16,6 +16,8 @@ The same `gemini-extension.json` also installs under **Antigravity**:
 agy plugin install https://github.com/whisper-sec/whisper-adapters
 ```
 
+> **Status: 🟢 Live** - installable now - proven on a real install of the framework's own CLI: the adapter installs and `whisper mcp` registers, and the routable /128 egress works. In-chat tool invocation additionally needs that framework's own account/login. Shares the Gemini extension manifest, proven on a real install: agy plugin install registers whisper mcp on Antigravity 1.1.2. Keyed tools need whisper CLI ≥ 0.129 and your Google login for in-chat use.
+
 **Prerequisite:** the `whisper` CLI on your PATH (the adapter runs `whisper mcp` and,
 for egress, `whisper connect`). Install it: `curl -fsSL https://get.whisper.online | sh`
 (or see https://get.whisper.online).

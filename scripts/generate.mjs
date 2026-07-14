@@ -65,6 +65,21 @@ function cmdFrontmatter(c) {
 function tomlEscape(s) {
   return s.replace(/\\/g, '\\\\').replace(/"""/g, '\\"\\"\\"');
 }
+// Shared shape for a marketplace `plugins[]` entry (Claude-Code-style: name/source/description/
+// version/author/homepage/license/keywords). Reused by every root marketplace index so the four
+// marketplace-style adapters (claude-code/gemini/codex/copilot) describe themselves identically.
+function marketplacePluginEntry(name, source) {
+  return {
+    name,
+    source,
+    description: M.summary,
+    version: M.version,
+    author,
+    homepage: M.homepage,
+    license: M.license,
+    keywords: M.keywords,
+  };
+}
 
 // -- Claude Code plugin --------------------------------
 // The MARKETPLACE manifest lives at the REPO ROOT (`/plugin marketplace add whisper-sec/whisper-adapters`
@@ -77,16 +92,7 @@ function genClaudeCode() {
     name: M.name,
     owner: { name: author.name, url: author.url },
     metadata: { description: M.descriptionShort, version: M.version },
-    plugins: [{
-      name: M.name,
-      source: './adapters/claude-code',
-      description: M.summary,
-      version: M.version,
-      author,
-      homepage: M.homepage,
-      license: M.license,
-      keywords: M.keywords,
-    }],
+    plugins: [marketplacePluginEntry(M.name, './adapters/claude-code')],
   });
   writeJSON(join(dir, '.claude-plugin', 'plugin.json'), {
     name: M.name,
@@ -213,21 +219,27 @@ function genCopilot() {
   writeJSON(join(dir, '.mcp.json'), { mcpServers });
   write(join(dir, 'WHISPER.md'), WHISPER_MD);
   write(join(dir, 'README.md'), readmeCopilot());
+}
 
-  // ROOT marketplace index (Copilot searches the repo root for `marketplace.json`).
+// -- Root marketplace.json: the complete catalog ------------------------------------------------
+// Copilot is the one channel proven to read this exact bare root `marketplace.json` today
+// (`copilot plugin marketplace add` -> `copilot plugin install whisper@whisper`), so the
+// "whisper" -> './adapters/copilot' entry below is load-bearing and MUST keep that name/source
+// pair. The other three entries make this file a COMPLETE catalog - every marketplace-style
+// adapter (one with its own installable plugin manifest: claude-code, gemini, codex, copilot),
+// named `${M.name}-<channel>` to avoid colliding with the "whisper" entry above - so any tool
+// that discovers a plain root `marketplace.json` (not just Copilot) resolves the full set.
+function genRootMarketplace() {
   writeJSON(join(ROOT, 'marketplace.json'), {
     name: M.name,
     owner: { name: author.name, url: author.url },
     metadata: { description: M.descriptionShort, version: M.version },
-    plugins: [{
-      name: M.name,
-      source: './adapters/copilot',
-      description: M.summary,
-      version: M.version,
-      author,
-      homepage: M.homepage,
-      license: M.license,
-    }],
+    plugins: [
+      marketplacePluginEntry(M.name, './adapters/copilot'),
+      marketplacePluginEntry(`${M.name}-claude-code`, './adapters/claude-code'),
+      marketplacePluginEntry(`${M.name}-gemini`, './adapters/gemini'),
+      marketplacePluginEntry(`${M.name}-codex`, './adapters/codex'),
+    ],
   });
 }
 
@@ -238,8 +250,9 @@ function genCopilot() {
 //   • Pi      - Pi extensions are JS/TS modules, but the CLI reads MCP servers from
 //               `~/.pi/agent/mcp.json`; ship that snippet.
 //   • Swival  - a skill is auto-discovered from `.swival/skills/`|`~/.config/swival/skills/` and
-//               needs an UPPERCASE `SKILL.md`; MCP loads via `--mcp-config FILE` or a project
-//               `.mcp.json`. Ship both.
+//               needs an UPPERCASE `SKILL.md`; MCP servers are read from `.swival/mcp.json` in
+//               the project (same auto-discovery convention as skills), or via `--mcp-config
+//               FILE` pointed at any config file. Ship both forms.
 //   • Devin   - hosted SaaS; MCP is added in the web UI (no install CLI). Ship the server snippet.
 //   • Qoder   - desktop GUI IDE; MCP via Settings UI / `.qoder/settings.local.json`. Ship the snippet.
 function genLongTail() {
@@ -248,9 +261,12 @@ function genLongTail() {
   // Pi - copy this block into ~/.pi/agent/mcp.json (mcpServers).
   writeJSON(join(dir, 'pi', 'mcp.json'), { mcpServers });
   write(join(dir, 'pi', 'WHISPER.md'), WHISPER_MD);
-  // Swival - UPPERCASE SKILL.md auto-discovered from a skills dir, + an MCP config for --mcp-config.
+  // Swival - UPPERCASE SKILL.md auto-discovered from a skills dir. MCP servers ship at
+  // `.swival/mcp.json` (the zero-flag path, same auto-discovery convention as skills), plus a
+  // bare `.mcp.json` a user can point `--mcp-config` at directly.
   write(join(dir, 'swival', '.swival', 'skills', 'whisper', 'SKILL.md'),
     `---\nname: whisper\ndescription: ${JSON.stringify(M.descriptionShort)}\n---\n\n${WHISPER_MD}`);
+  writeJSON(join(dir, 'swival', '.swival', 'mcp.json'), { mcpServers });
   writeJSON(join(dir, 'swival', '.mcp.json'), { mcpServers });
   // Devin - hosted; the MCP server block to paste into Settings › Connections › MCP servers.
   writeJSON(join(dir, 'devin', 'mcp.json'), { mcpServers });
@@ -320,12 +336,11 @@ Every adapter is generated from one source of truth (\`source/\`) and is two-tie
 verify/RDAP tools work with no API key; a Whisper key unlocks the control plane + \`/128\` egress.
 
 **Honest status - read the badge before you run the command.**
-- ${statusBadge('claude-code')}: installable **now** - proven end-to-end on the real CLI (install,
-  \`whisper mcp\` registration, and the routable \`/128\` egress).
-- ${statusBadge('antigravity')}: the manifest ships and installs from the GitHub URL, but this
-  sibling target is **not yet re-checked on a live install** and may change.
-- ${statusBadge('pi')}: **staged** - the real add-step is documented and works, but there is no
-  one-command registry install yet; see the channel's README.
+- ${statusBadge('claude-code')}: installable **now** - proven end-to-end on the real framework's
+  own CLI (install, \`whisper mcp\` registration, and the routable \`/128\` egress). Claude Code,
+  Gemini CLI, Antigravity, OpenAI Codex, and GitHub Copilot CLI are all at this tier today.
+- ${statusBadge('pi')}: **staged** - the real add-step is documented and works, but there is
+  no one-command registry install yet; see the channel's README.
 
 | Status | Channel | Install |
 |---|---|---|
@@ -444,6 +459,7 @@ The same \`gemini-extension.json\` also installs under **Antigravity**:
 agy plugin install https://github.com/${M.publicRepo}
 \`\`\`
 
+${statusBanner('antigravity')}
 ${prereq()}
 
 > **Keyed tier needs whisper CLI ≥ 0.129.0.** The keyless \`whisper_verify\` / \`whisper_rdap\`
@@ -497,8 +513,9 @@ ${toolTable()}
 
 - **Context:** \`WHISPER.md\`.
 
-> Note: Codex's plugin marketplace is new; if the manifest key names differ in your Codex
-> version, the same \`whisper mcp\` server can be added directly to your Codex MCP config.
+> Note: verified on Codex CLI 0.144. If a future Codex version changes the plugin manifest
+> shape, the same \`whisper mcp\` server can be added directly to your Codex MCP config as a
+> fallback.
 
 Learn more: ${M.homepage}
 `;
@@ -526,8 +543,8 @@ ${twoTierBlurb()}
 
 ${toolTable()}
 
-> Note: the Copilot CLI plugin format is still settling; if the manifest shape differs in your
-> Copilot version, add the \`whisper mcp\` server to Copilot's MCP configuration directly.
+> Note: verified on Copilot CLI 1.0. If a future Copilot version changes the plugin manifest
+> shape, add the \`whisper mcp\` server to Copilot's MCP configuration directly as a fallback.
 
 Learn more: ${M.homepage}
 `;
@@ -558,8 +575,10 @@ to unlock control + egress.
 A Swival skill is auto-discovered from \`.swival/skills/\`, \`.agents/skills/\`, or
 \`~/.config/swival/skills/\` and needs an UPPERCASE \`SKILL.md\`. Drop
 [\`swival/.swival/skills/whisper/SKILL.md\`](swival/.swival/skills/whisper/SKILL.md) into one of
-those dirs. For the tools, point Swival at the MCP config with \`swival --mcp-config <path>/.mcp.json\`
-(or place a project \`.mcp.json\` - see [\`swival/.mcp.json\`](swival/.mcp.json)).
+those dirs. For the tools, drop [\`swival/.swival/mcp.json\`](swival/.swival/mcp.json) into your
+project at \`.swival/mcp.json\` - the same auto-discovery convention as skills, zero flags. You can
+also point Swival at any config file directly with \`swival --mcp-config <path>/mcp.json\` (a bare
+example is at [\`swival/.mcp.json\`](swival/.mcp.json)).
 
 ## Devin (hosted)
 
@@ -584,9 +603,10 @@ genClaudeCode();
 genGemini();
 genCodex();
 genCopilot();
+genRootMarketplace();
 genLongTail();
 syncCodeAdapters();
 genChannels();
 genSecurity();
 console.log('generated adapters:', ['claude-code', 'gemini', 'codex', 'copilot', 'long-tail',
-  '(+synced openclaw/hermes/opencode)', '+SECURITY.md'].join(', '));
+  '(+synced openclaw/hermes/opencode)', '+SECURITY.md', '+root marketplace.json catalog'].join(', '));

@@ -19,7 +19,91 @@
         "url": "https://whisper.online"
       },
       "homepage": "https://whisper.online",
-      "license": "MIT"
+      "license": "MIT",
+      "keywords": [
+        "whisper",
+        "agent-identity",
+        "ipv6",
+        "egress",
+        "rdap",
+        "dnssec",
+        "dane",
+        "mcp",
+        "networking",
+        "verification"
+      ]
+    },
+    {
+      "name": "whisper-claude-code",
+      "source": "./adapters/claude-code",
+      "description": "Give any AI agent a real, routable, verifiable network identity - a Whisper IPv6 /128 it egresses from, and keyless tools to verify any peer.",
+      "version": "0.1.0",
+      "author": {
+        "name": "Whisper Security",
+        "url": "https://whisper.online"
+      },
+      "homepage": "https://whisper.online",
+      "license": "MIT",
+      "keywords": [
+        "whisper",
+        "agent-identity",
+        "ipv6",
+        "egress",
+        "rdap",
+        "dnssec",
+        "dane",
+        "mcp",
+        "networking",
+        "verification"
+      ]
+    },
+    {
+      "name": "whisper-gemini",
+      "source": "./adapters/gemini",
+      "description": "Give any AI agent a real, routable, verifiable network identity - a Whisper IPv6 /128 it egresses from, and keyless tools to verify any peer.",
+      "version": "0.1.0",
+      "author": {
+        "name": "Whisper Security",
+        "url": "https://whisper.online"
+      },
+      "homepage": "https://whisper.online",
+      "license": "MIT",
+      "keywords": [
+        "whisper",
+        "agent-identity",
+        "ipv6",
+        "egress",
+        "rdap",
+        "dnssec",
+        "dane",
+        "mcp",
+        "networking",
+        "verification"
+      ]
+    },
+    {
+      "name": "whisper-codex",
+      "source": "./adapters/codex",
+      "description": "Give any AI agent a real, routable, verifiable network identity - a Whisper IPv6 /128 it egresses from, and keyless tools to verify any peer.",
+      "version": "0.1.0",
+      "author": {
+        "name": "Whisper Security",
+        "url": "https://whisper.online"
+      },
+      "homepage": "https://whisper.online",
+      "license": "MIT",
+      "keywords": [
+        "whisper",
+        "agent-identity",
+        "ipv6",
+        "egress",
+        "rdap",
+        "dnssec",
+        "dane",
+        "mcp",
+        "networking",
+        "verification"
+      ]
     }
   ]
 }

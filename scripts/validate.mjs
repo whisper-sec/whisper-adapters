@@ -12,6 +12,7 @@ import { fileURLToPath } from 'node:url';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const A = join(ROOT, 'adapters');
+const M = JSON.parse(readFileSync(join(ROOT, 'source', 'whisper.json'), 'utf8'));
 let failures = 0;
 const ok = (m) => console.log(`  ok   ${m}`);
 const bad = (m) => { console.error(`  FAIL ${m}`); failures++; };
@@ -78,6 +79,15 @@ function launchesWhisperMcp(server) {
   const mkt = readJSON(join(ROOT, 'marketplace.json'));
   assert(mkt?.plugins?.[0]?.name === 'whisper', 'copilot: root marketplace lists the whisper plugin');
   assert(mkt?.plugins?.[0]?.source === './adapters/copilot', 'copilot: root marketplace points at ./adapters/copilot');
+  // Completeness: the root marketplace.json is the full catalog, not copilot-only - every
+  // marketplace-style adapter (claude-code/gemini/codex, alongside the load-bearing copilot
+  // entry above) must have its own distinctly-named entry pointing at its own adapter dir.
+  const bySuffix = Object.fromEntries((mkt?.plugins ?? []).map((p) => [p.name, p]));
+  for (const suffix of ['claude-code', 'gemini', 'codex']) {
+    const name = `${M.name}-${suffix}`;
+    assert(bySuffix[name]?.source === `./adapters/${suffix}`,
+      `root marketplace.json: catalog includes ${name} -> adapters/${suffix}`);
+  }
 }
 // Long-tail - each ships its REAL delivery artifact (no fictional manifests)
 {
@@ -88,6 +98,8 @@ function launchesWhisperMcp(server) {
     'swival: UPPERCASE SKILL.md present in a skills dir');
   assert(launchesWhisperMcp(readJSON(join(LT, 'swival', '.mcp.json'))?.mcpServers?.whisper),
     'swival: .mcp.json launches `whisper mcp` (--mcp-config / project .mcp.json)');
+  assert(launchesWhisperMcp(readJSON(join(LT, 'swival', '.swival', 'mcp.json'))?.mcpServers?.whisper),
+    'swival: .swival/mcp.json launches `whisper mcp` (zero-flag, auto-discovered like skills)');
   assert(launchesWhisperMcp(readJSON(join(LT, 'devin', 'mcp.json'))?.mcpServers?.whisper),
     'devin: mcp.json launches `whisper mcp` (paste into the web UI)');
   assert(launchesWhisperMcp(readJSON(join(LT, 'qoder', '.qoder', 'settings.local.json'))?.mcpServers?.whisper),
@@ -116,8 +128,14 @@ function launchesWhisperMcp(server) {
   assert(existsSync(join(ROOT, 'SECURITY.md')), 'SECURITY.md generated');
   const chan = readTxt(join(ROOT, 'CHANNELS.md'));
   assert(chan.includes('| Status |'), 'CHANNELS.md has a Status column');
-  assert(chan.includes('🟢 Live') && chan.includes('🟡 Beta') && chan.includes('⚪ Staged'),
-    'CHANNELS.md shows all three status tiers');
+  // Data-driven, not hardcoded: assert CHANNELS.md shows every tier actually in use right now
+  // (source/whisper.json's channelStatus), rather than requiring all three defined statusLevels
+  // to be occupied - a tier can legitimately go empty (e.g. every channel proven Live at once).
+  const activeLevels = [...new Set(Object.values(M.channelStatus))];
+  for (const level of activeLevels) {
+    const badge = `${M.statusLevels[level].emoji} ${M.statusLevels[level].badge}`;
+    assert(chan.includes(badge), `CHANNELS.md shows the ${level} status tier (${badge})`);
+  }
   assert(readTxt(join(A, 'claude-code', 'README.md')).includes('Status: 🟢 Live'),
     'claude-code README badged Live');
   assert(readTxt(join(A, 'gemini', 'README.md')).includes('Status: 🟢 Live'),

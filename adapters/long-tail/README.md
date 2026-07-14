@@ -7,7 +7,7 @@ that harness's REAL mechanism - no fictional one-liners.
 | Harness | How to add it | Status |
 |---|---|---|
 | **Pi** | merge adapters/long-tail/pi/mcp.json into ~/.pi/agent/mcp.json (mcpServers) | ⚪ Staged |
-| **Swival** | swival --mcp-config <path>/.mcp.json  (or drop SKILL.md into ~/.config/swival/skills/whisper/) | ⚪ Staged |
+| **Swival** | drop .swival/mcp.json + .swival/skills/whisper/SKILL.md into your project (or swival --mcp-config <path>/mcp.json) | ⚪ Staged |
 | **Devin** | add the whisper MCP server in Devin: Settings › Connections › MCP servers (command: whisper, args: mcp) | ⚪ Staged |
 | **Qoder** | add the whisper MCP server in Qoder: Settings › MCP (command: whisper, args: mcp) | ⚪ Staged |
 
@@ -23,8 +23,10 @@ to unlock control + egress.
 A Swival skill is auto-discovered from `.swival/skills/`, `.agents/skills/`, or
 `~/.config/swival/skills/` and needs an UPPERCASE `SKILL.md`. Drop
 [`swival/.swival/skills/whisper/SKILL.md`](swival/.swival/skills/whisper/SKILL.md) into one of
-those dirs. For the tools, point Swival at the MCP config with `swival --mcp-config <path>/.mcp.json`
-(or place a project `.mcp.json` - see [`swival/.mcp.json`](swival/.mcp.json)).
+those dirs. For the tools, drop [`swival/.swival/mcp.json`](swival/.swival/mcp.json) into your
+project at `.swival/mcp.json` - the same auto-discovery convention as skills, zero flags. You can
+also point Swival at any config file directly with `swival --mcp-config <path>/mcp.json` (a bare
+example is at [`swival/.mcp.json`](swival/.mcp.json)).
 
 ## Devin (hosted)
 

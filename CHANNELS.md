@@ -5,26 +5,25 @@ Every adapter is generated from one source of truth (`source/`) and is two-tier:
 verify/RDAP tools work with no API key; a Whisper key unlocks the control plane + `/128` egress.
 
 **Honest status - read the badge before you run the command.**
-- 🟢 Live: installable **now** - proven end-to-end on the real CLI (install,
-  `whisper mcp` registration, and the routable `/128` egress).
-- 🟡 Beta: the manifest ships and installs from the GitHub URL, but this
-  sibling target is **not yet re-checked on a live install** and may change.
-- ⚪ Staged: **staged** - the real add-step is documented and works, but there is no
-  one-command registry install yet; see the channel's README.
+- 🟢 Live: installable **now** - proven end-to-end on the real framework's
+  own CLI (install, `whisper mcp` registration, and the routable `/128` egress). Claude Code,
+  Gemini CLI, Antigravity, OpenAI Codex, and GitHub Copilot CLI are all at this tier today.
+- ⚪ Staged: **staged** - the real add-step is documented and works, but there is
+  no one-command registry install yet; see the channel's README.
 
 | Status | Channel | Install |
 |---|---|---|
 | 🟢 Live | `claude-code` | `/plugin marketplace add whisper-sec/whisper-adapters   then   /plugin install whisper@whisper` |
 | 🟢 Live | `gemini` | `gemini extensions install https://github.com/whisper-sec/whisper-adapters` |
-| 🟡 Beta | `antigravity` | `agy plugin install https://github.com/whisper-sec/whisper-adapters` |
+| 🟢 Live | `antigravity` | `agy plugin install https://github.com/whisper-sec/whisper-adapters` |
 | 🟢 Live | `codex` | `codex plugin marketplace add whisper-sec/whisper-adapters   then   codex plugin add whisper@whisper` |
 | 🟢 Live | `copilot` | `copilot plugin marketplace add whisper-sec/whisper-adapters   then   copilot plugin install whisper@whisper` |
 | ⚪ Staged | `openclaw` | `clawhub install whisper` |
 | ⚪ Staged | `hermes` | `add the mcp_servers block from adapters/hermes/config-recipe.yaml to ~/.hermes/config.yaml` |
-| ⚪ Staged | `opencode` | `add {"mcp":{"whisper":{"command":["whisper","mcp"]}}} to opencode.json (native MCP, works today)` |
+| ⚪ Staged | `opencode` | `add {"mcp":{"whisper":{"type":"local","command":["whisper","mcp"]}}} to opencode.json (native MCP, works today)` |
 | ⚪ Staged | `pi` | `merge adapters/long-tail/pi/mcp.json into ~/.pi/agent/mcp.json (mcpServers)` |
 | ⚪ Staged | `devin` | `add the whisper MCP server in Devin: Settings › Connections › MCP servers (command: whisper, args: mcp)` |
-| ⚪ Staged | `swival` | `swival --mcp-config <path>/.mcp.json  (or drop SKILL.md into ~/.config/swival/skills/whisper/)` |
+| ⚪ Staged | `swival` | `drop .swival/mcp.json + .swival/skills/whisper/SKILL.md into your project (or swival --mcp-config <path>/mcp.json)` |
 | ⚪ Staged | `qoder` | `add the whisper MCP server in Qoder: Settings › MCP (command: whisper, args: mcp)` |
 
 See each channel's directory under `adapters/<channel>/` for its README and copy-paste example.

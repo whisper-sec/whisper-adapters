@@ -36,7 +36,7 @@ policy, read logs, revoke - and this project can **egress from its `/128`**.
 | `whisper_revoke` | with key | Tear an agent down (irreversible). |
 | `whisper_egress_config` | with key | Ready-to-run proxy/env config to egress from an agent's /128. |
 
-> Note: the Copilot CLI plugin format is still settling; if the manifest shape differs in your
-> Copilot version, add the `whisper mcp` server to Copilot's MCP configuration directly.
+> Note: verified on Copilot CLI 1.0. If a future Copilot version changes the plugin manifest
+> shape, add the `whisper mcp` server to Copilot's MCP configuration directly as a fallback.
 
 Learn more: https://whisper.online

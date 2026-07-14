@@ -502,10 +502,10 @@
     "copilot": "copilot plugin marketplace add whisper-sec/whisper-adapters   then   copilot plugin install whisper@whisper",
     "openclaw": "clawhub install whisper",
     "hermes": "add the mcp_servers block from adapters/hermes/config-recipe.yaml to ~/.hermes/config.yaml",
-    "opencode": "add {\"mcp\":{\"whisper\":{\"command\":[\"whisper\",\"mcp\"]}}} to opencode.json (native MCP, works today)",
+    "opencode": "add {\"mcp\":{\"whisper\":{\"type\":\"local\",\"command\":[\"whisper\",\"mcp\"]}}} to opencode.json (native MCP, works today)",
     "pi": "merge adapters/long-tail/pi/mcp.json into ~/.pi/agent/mcp.json (mcpServers)",
     "devin": "add the whisper MCP server in Devin: Settings › Connections › MCP servers (command: whisper, args: mcp)",
-    "swival": "swival --mcp-config <path>/.mcp.json  (or drop SKILL.md into ~/.config/swival/skills/whisper/)",
+    "swival": "drop .swival/mcp.json + .swival/skills/whisper/SKILL.md into your project (or swival --mcp-config <path>/mcp.json)",
     "qoder": "add the whisper MCP server in Qoder: Settings › MCP (command: whisper, args: mcp)"
   },
   "statusLevels": {
@@ -528,7 +528,7 @@
   "channelStatus": {
     "claude-code": "LIVE",
     "gemini": "LIVE",
-    "antigravity": "BETA",
+    "antigravity": "LIVE",
     "codex": "LIVE",
     "copilot": "LIVE",
     "openclaw": "STAGED",
@@ -543,12 +543,12 @@
     "gemini": "Whole-repo install proven on Gemini CLI 0.50 (`gemini mcp list` shows whisper Connected). Keyed tools need whisper CLI ≥ 0.129 and your Google login for in-chat use.",
     "codex": "Install + registration proven on Codex CLI 0.144 (`codex mcp list` shows whisper enabled). In-chat use needs your OpenAI login.",
     "copilot": "Install + registration proven on Copilot CLI 1.0 (`copilot mcp get whisper` shows the server). In-chat use needs a Copilot subscription.",
-    "antigravity": "Shares the Gemini extension manifest; not yet re-checked on a live Antigravity install.",
+    "antigravity": "Shares the Gemini extension manifest, proven on a real install: agy plugin install registers whisper mcp on Antigravity 1.1.2. Keyed tools need whisper CLI ≥ 0.129 and your Google login for in-chat use.",
     "openclaw": "Rebuilt against the real openclaw/plugin-sdk and inspector-clean; publish to ClawHub (registry account required) is the remaining step.",
     "hermes": "The MCP recipe (config-recipe.yaml → ~/.hermes/config.yaml) is proven end-to-end on Hermes v0.18.2; the native Python plugin is fixed and pending a packaged publish.",
     "opencode": "The native MCP snippet in opencode.json works today (8 tools, egress proven); the npm @whisper/opencode plugin is fixed and pending publish.",
     "pi": "Real add-step: merge the mcpServers block into ~/.pi/agent/mcp.json. No one-command install.",
-    "swival": "Real add-step: a `--mcp-config` file (or a project .mcp.json) plus an UPPERCASE SKILL.md in a skills dir.",
+    "swival": "Real add-step: drop .swival/mcp.json (MCP servers, same auto-discovery convention as skills) plus an UPPERCASE .swival/skills/whisper/SKILL.md into your project - or point --mcp-config at any config file.",
     "devin": "Hosted SaaS - MCP is added in the web UI (Settings › Connections › MCP servers); no install CLI exists.",
     "qoder": "Desktop GUI IDE - MCP is added in Settings (or .qoder/settings.local.json); no install CLI exists."
   },

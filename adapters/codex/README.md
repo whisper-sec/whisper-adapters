@@ -38,7 +38,8 @@ policy, read logs, revoke - and this project can **egress from its `/128`**.
 
 - **Context:** `WHISPER.md`.
 
-> Note: Codex's plugin marketplace is new; if the manifest key names differ in your Codex
-> version, the same `whisper mcp` server can be added directly to your Codex MCP config.
+> Note: verified on Codex CLI 0.144. If a future Codex version changes the plugin manifest
+> shape, the same `whisper mcp` server can be added directly to your Codex MCP config as a
+> fallback.
 
 Learn more: https://whisper.online
