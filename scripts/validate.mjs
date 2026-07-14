@@ -28,11 +28,13 @@ function launchesWhisperMcp(server) {
 
 // Claude Code
 {
-  const mkt = readJSON(join(A, 'claude-code', '.claude-plugin', 'marketplace.json'));
+  const mkt = readJSON(join(ROOT, '.claude-plugin', 'marketplace.json'));
   const plg = readJSON(join(A, 'claude-code', '.claude-plugin', 'plugin.json'));
   const mcp = readJSON(join(A, 'claude-code', '.mcp.json'));
   const hooks = readJSON(join(A, 'claude-code', 'hooks', 'hooks.json'));
-  assert(mkt?.plugins?.[0]?.name === 'whisper', 'claude-code: marketplace lists the whisper plugin');
+  assert(mkt?.plugins?.[0]?.name === 'whisper', 'claude-code: root marketplace lists the whisper plugin');
+  assert(mkt?.plugins?.[0]?.source === './adapters/claude-code',
+    'claude-code: root marketplace points at the plugin subdir');
   assert(plg?.name === 'whisper' && plg.version, 'claude-code: plugin.json has name + version');
   assert(launchesWhisperMcp(mcp?.mcpServers?.whisper), 'claude-code: .mcp.json launches `whisper mcp`');
   assert(hooks?.hooks?.SessionStart?.[0]?.hooks?.[0]?.command?.includes('session-start-egress.sh'),

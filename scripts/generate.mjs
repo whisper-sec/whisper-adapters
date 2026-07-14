@@ -66,17 +66,20 @@ function tomlEscape(s) {
   return s.replace(/\\/g, '\\\\').replace(/"""/g, '\\"\\"\\"');
 }
 
-// -- Claude Code plugin (the repo root is also the marketplace) --------------------------------
+// -- Claude Code plugin --------------------------------
+// The MARKETPLACE manifest lives at the REPO ROOT (`/plugin marketplace add whisper-sec/whisper-adapters`
+// reads `.claude-plugin/marketplace.json` from the repo root), and points at the plugin in its subdir via
+// `source`. The plugin.json + content stay under adapters/claude-code/.
 function genClaudeCode() {
   const dir = join(ADAPTERS, 'claude-code');
   freshDir(dir);
-  writeJSON(join(dir, '.claude-plugin', 'marketplace.json'), {
+  writeJSON(join(ROOT, '.claude-plugin', 'marketplace.json'), {
     name: M.name,
     owner: { name: author.name, url: author.url },
     metadata: { description: M.descriptionShort, version: M.version },
     plugins: [{
       name: M.name,
-      source: './',
+      source: './adapters/claude-code',
       description: M.summary,
       version: M.version,
       author,

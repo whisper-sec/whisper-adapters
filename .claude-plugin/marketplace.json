@@ -11,7 +11,7 @@
   "plugins": [
     {
       "name": "whisper",
-      "source": "./",
+      "source": "./adapters/claude-code",
       "description": "Give any AI agent a real, routable, verifiable network identity - a Whisper IPv6 /128 it egresses from, and keyless tools to verify any peer.",
       "version": "0.1.0",
       "author": {
