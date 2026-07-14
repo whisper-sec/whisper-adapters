@@ -3,6 +3,10 @@
 Give an OpenClaw agent a real, routable, verifiable Whisper network identity - and, with a key,
 source-bind its egress to a Whisper `/128`.
 
+<!-- STATUS -->
+> **Status: ⚪ Staged** - planned; not yet published to its own registry, so the one-liner below will not work until that channel is validated and published. Rolling out. Publishing to ClawHub (registry account required) after a live-runtime e2e.
+<!-- /STATUS -->
+
 ## Install (one line)
 
 ```

@@ -2,6 +2,10 @@
 
 Give an OpenCode agent a real, routable, verifiable Whisper network identity.
 
+<!-- STATUS -->
+> **Status: ⚪ Staged** - planned; not yet published to its own registry, so the one-liner below will not work until that channel is validated and published. Rolling out. Publishing npm @whisper/opencode after a live-OpenCode e2e; the native MCP snippet works today.
+<!-- /STATUS -->
+
 ## Install (one line)
 
 Add the plugin to your project's `opencode.json`:

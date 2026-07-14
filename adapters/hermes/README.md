@@ -3,6 +3,10 @@
 Give a Hermes agent a real, routable, verifiable Whisper network identity - and, with a key,
 source-bind its host egress to a Whisper `/128`.
 
+<!-- STATUS -->
+> **Status: ⚪ Staged** - planned; not yet published to its own registry, so the one-liner below will not work until that channel is validated and published. Rolling out. Publishing to whisper-sec/whisper-hermes after a live-Hermes e2e; the MCP recipe works today.
+<!-- /STATUS -->
+
 ## Install - native plugin (one line)
 
 ```

@@ -4,12 +4,16 @@ Thin adapters for smaller agent harnesses, all generated from the same source of
 bundles the `whisper mcp` server (keyless verify/RDAP; control + egress with a key) and the
 `WHISPER.md` context.
 
-| Harness | Install |
-|---|---|
-| **Pi** | `pi install git:github.com/whisper-sec/whisper-adapters` |
-| **Devin** | `devin plugins install whisper-sec/whisper-adapters` |
-| **Swival** | `swival skills add --global https://github.com/whisper-sec/whisper-adapters` |
-| **Qoder** | `copy .qoder-plugin/plugin.json into your project` |
+> **All four are ⚪ Staged - planned.** The manifests live in this repo, but each
+> harness needs a separate registry publish + a live end-to-end run before its one-liner works.
+> Rolling out one at a time.
+
+| Harness | Install | Status |
+|---|---|---|
+| **Pi** | `pi install git:github.com/whisper-sec/whisper-adapters` | ⚪ Staged |
+| **Devin** | `devin plugins install whisper-sec/whisper-adapters` | ⚪ Staged |
+| **Swival** | `swival skills add --global https://github.com/whisper-sec/whisper-adapters` | ⚪ Staged |
+| **Qoder** | `copy .qoder-plugin/plugin.json into your project` | ⚪ Staged |
 
 **Prerequisite:** the `whisper` CLI on your PATH (the adapter runs `whisper mcp` and,
 for egress, `whisper connect`). Install it: `curl -fsSL https://get.whisper.online | sh`

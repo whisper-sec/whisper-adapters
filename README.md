@@ -8,22 +8,29 @@ This repo makes Whisper **one native command away** in every major agent framewo
 truth, thin generated adapters - the same model that lets a good ruleset be everywhere at once,
 applied to real infrastructure.
 
-## One line per framework
+## What you can install right now
 
-| Framework | Install |
-|---|---|
-| **Claude Code** | `/plugin marketplace add whisper-sec/whisper-adapters` then `/plugin install whisper@whisper` |
-| **Gemini CLI** | `gemini extensions install https://github.com/whisper-sec/whisper-adapters` |
-| **Antigravity** | `agy plugin install https://github.com/whisper-sec/whisper-adapters` |
-| **OpenAI Codex** | `codex plugin marketplace add whisper-sec/whisper-adapters` then `codex plugin add whisper@whisper` |
-| **GitHub Copilot CLI** | `copilot plugin marketplace add whisper-sec/whisper-adapters` then `copilot plugin install whisper@whisper` |
-| **OpenClaw / ClawHub** | `clawhub install whisper` |
-| **Hermes** | `hermes plugins install whisper-sec/whisper-hermes --enable` |
-| **OpenCode** | add `"@whisper/opencode"` to the `plugin` array in `opencode.json` |
-| **Pi / Devin / Swival / Qoder** | see [`adapters/long-tail/`](adapters/long-tail/) |
+**🟢 Claude Code is live** - published here and end-to-end proven (the routable `/128` egress
+works). Everything else is **rolling out**: the Gemini/Codex/Copilot manifests ship in this repo
+and install from the GitHub URL but are still **in validation** (🟡), and the registry-published
+channels (OpenClaw, Hermes, OpenCode, and the long-tail) are **planned** (⚪) - their one-liners
+won't work until each is published and proven. **Read the Status column before you run a command.**
 
-Each adapter's own README has the copy-paste example. (`whisper-sec/whisper-adapters` is the
-placeholder public slug - set the final repo name before publishing.)
+| Status | Framework | Install |
+|---|---|---|
+| 🟢 Live | **Claude Code** | `/plugin marketplace add whisper-sec/whisper-adapters` then `/plugin install whisper@whisper` |
+| 🟡 Beta | **Gemini CLI** | `gemini extensions install https://github.com/whisper-sec/whisper-adapters` |
+| 🟡 Beta | **Antigravity** | `agy plugin install https://github.com/whisper-sec/whisper-adapters` |
+| 🟡 Beta | **OpenAI Codex** | `codex plugin marketplace add whisper-sec/whisper-adapters` then `codex plugin add whisper@whisper` |
+| 🟡 Beta | **GitHub Copilot CLI** | `copilot plugin marketplace add whisper-sec/whisper-adapters` then `copilot plugin install whisper@whisper` |
+| ⚪ Staged | **OpenClaw / ClawHub** | `clawhub install whisper` |
+| ⚪ Staged | **Hermes** | `hermes plugins install whisper-sec/whisper-hermes --enable` |
+| ⚪ Staged | **OpenCode** | add `"@whisper/opencode"` to the `plugin` array in `opencode.json` |
+| ⚪ Staged | **Pi / Devin / Swival / Qoder** | see [`adapters/long-tail/`](adapters/long-tail/) |
+
+🟢 Live · 🟡 Beta (in validation, may change) · ⚪ Staged (planned, not yet published). Each
+adapter's own README carries its status badge + the copy-paste example. The full matrix is in
+[`CHANNELS.md`](CHANNELS.md).
 
 ## Two-tier by design (auth is optional)
 
@@ -85,5 +92,15 @@ Add a framework = add one emitter in `generate.mjs`. Change a tool description o
 | `whisper_logs` | with key | Recent per-agent DNS / connection / allocation activity |
 | `whisper_revoke` | with key | Tear an agent down (irreversible) |
 | `whisper_egress_config` | with key | Ready-to-run proxy/env config to egress from an agent's `/128` |
+
+## Security
+
+This repo is the **public client surface only** - no API keys, no credentials, no internal
+infrastructure. Every adapter simply launches the `whisper` CLI (`whisper mcp` for tools,
+`whisper connect` for egress); **no host addresses are embedded in any manifest**. The CLI reaches
+Whisper's public endpoints only (`whisper.online`, `graph.whisper.security`, `mcp.whisper.security`).
+Your API key is read at runtime from your environment or the `whisper login` key file on your own
+machine - never stored here. See [`SECURITY.md`](SECURITY.md); report issues to
+security@whisper.security.
 
 Learn more: https://whisper.online

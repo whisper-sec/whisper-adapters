@@ -2,6 +2,8 @@
 
 Give any AI agent a real, routable, verifiable network identity - a Whisper IPv6 /128 it egresses from, and keyless tools to verify any peer.
 
+> **Status: 🟢 Live** - installable now; published to whisper-sec/whisper-adapters and end-to-end proven (the routable /128 egress works).
+
 ## Install (one line each)
 
 ```

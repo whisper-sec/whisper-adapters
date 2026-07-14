@@ -68,5 +68,48 @@
     "devin": "devin plugins install whisper-sec/whisper-adapters",
     "swival": "swival skills add --global https://github.com/whisper-sec/whisper-adapters",
     "qoder": "copy .qoder-plugin/plugin.json into your project"
+  },
+  "statusLevels": {
+    "LIVE": {
+      "emoji": "🟢",
+      "badge": "Live",
+      "blurb": "installable now; published to whisper-sec/whisper-adapters and end-to-end proven (the routable /128 egress works)."
+    },
+    "BETA": {
+      "emoji": "🟡",
+      "badge": "Beta",
+      "blurb": "in validation; the manifest ships in this public repo and installs from the GitHub URL, but it is not yet proven on a live install and may change."
+    },
+    "STAGED": {
+      "emoji": "⚪",
+      "badge": "Staged",
+      "blurb": "planned; not yet published to its own registry, so the one-liner below will not work until that channel is validated and published. Rolling out."
+    }
+  },
+  "channelStatus": {
+    "claude-code": "LIVE",
+    "gemini": "BETA",
+    "antigravity": "BETA",
+    "codex": "BETA",
+    "copilot": "BETA",
+    "openclaw": "STAGED",
+    "hermes": "STAGED",
+    "opencode": "STAGED",
+    "pi": "STAGED",
+    "devin": "STAGED",
+    "swival": "STAGED",
+    "qoder": "STAGED"
+  },
+  "channelNotes": {
+    "codex": "Codex's plugin-manifest schema is still settling upstream - key names may change.",
+    "copilot": "The Copilot CLI plugin format is still settling upstream - key names may change.",
+    "openclaw": "Publishing to ClawHub (registry account required) after a live-runtime e2e.",
+    "hermes": "Publishing to whisper-sec/whisper-hermes after a live-Hermes e2e; the MCP recipe works today.",
+    "opencode": "Publishing npm @whisper/opencode after a live-OpenCode e2e; the native MCP snippet works today."
+  },
+  "security": {
+    "summary": "This repo is the PUBLIC client surface only. It contains no API keys, no credentials, and no internal infrastructure.",
+    "publicHosts": ["whisper.online", "graph.whisper.security", "mcp.whisper.security"],
+    "reporting": "Report a security issue to security@whisper.security."
   }
 }

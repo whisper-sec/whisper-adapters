@@ -77,5 +77,25 @@ function launchesWhisperMcp(server) {
   assert(existsSync(join(A, 'hermes', 'config-recipe.yaml')), 'hermes: mcp config recipe present');
 }
 
+// Honest status + security surface
+{
+  const readTxt = (p) => (existsSync(p) ? readFileSync(p, 'utf8') : '');
+  assert(existsSync(join(ROOT, 'SECURITY.md')), 'SECURITY.md generated');
+  const chan = readTxt(join(ROOT, 'CHANNELS.md'));
+  assert(chan.includes('| Status |'), 'CHANNELS.md has a Status column');
+  assert(chan.includes('🟢 Live') && chan.includes('🟡 Beta') && chan.includes('⚪ Staged'),
+    'CHANNELS.md shows all three status tiers');
+  assert(readTxt(join(A, 'claude-code', 'README.md')).includes('Status: 🟢 Live'),
+    'claude-code README badged Live');
+  assert(readTxt(join(A, 'gemini', 'README.md')).includes('Status: 🟡 Beta'),
+    'gemini README badged Beta');
+  assert(readTxt(join(A, 'openclaw', 'README.md')).includes('Status: ⚪ Staged'),
+    'openclaw README badged Staged (marker filled)');
+  assert(readTxt(join(A, 'hermes', 'README.md')).includes('Status: ⚪ Staged'),
+    'hermes README badged Staged (marker filled)');
+  assert(readTxt(join(A, 'opencode', 'README.md')).includes('Status: ⚪ Staged'),
+    'opencode README badged Staged (marker filled)');
+}
+
 console.log(failures === 0 ? '\nALL ADAPTERS VALID' : `\n${failures} FAILURE(S)`);
 process.exit(failures === 0 ? 0 : 1);
