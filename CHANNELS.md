@@ -7,7 +7,8 @@ verify/RDAP tools work with no API key; a Whisper key unlocks the control plane 
 **Honest status - read the badge before you run the command.**
 - 🟢 Live: installable **now** - proven end-to-end on the real framework's
   own CLI (install, `whisper mcp` registration, and the routable `/128` egress). Claude Code,
-  Gemini CLI, Antigravity, OpenAI Codex, and GitHub Copilot CLI are all at this tier today.
+  Gemini CLI, Antigravity, OpenAI Codex, GitHub Copilot CLI, and Pi (`pi install npm:whisper-pi`)
+  are all at this tier today.
 - ⚪ Staged: **staged** - the real add-step is documented and works, but there is
   no one-command registry install yet; see the channel's README.
 
@@ -21,7 +22,7 @@ verify/RDAP tools work with no API key; a Whisper key unlocks the control plane 
 | ⚪ Staged | `openclaw` | `clawhub install whisper` |
 | ⚪ Staged | `hermes` | `add the mcp_servers block from adapters/hermes/config-recipe.yaml to ~/.hermes/config.yaml` |
 | ⚪ Staged | `opencode` | `add {"mcp":{"whisper":{"type":"local","command":["whisper","mcp"]}}} to opencode.json (native MCP, works today)` |
-| ⚪ Staged | `pi` | `merge adapters/long-tail/pi/mcp.json into ~/.pi/agent/mcp.json (mcpServers)` |
+| 🟢 Live | `pi` | `pi install npm:whisper-pi` |
 | ⚪ Staged | `devin` | `add the whisper MCP server in Devin: Settings › Connections › MCP servers (command: whisper, args: mcp)` |
 | ⚪ Staged | `swival` | `drop .swival/mcp.json + .swival/skills/whisper/SKILL.md into your project (or swival --mcp-config <path>/mcp.json)` |
 | ⚪ Staged | `qoder` | `add the whisper MCP server in Qoder: Settings › MCP (command: whisper, args: mcp)` |

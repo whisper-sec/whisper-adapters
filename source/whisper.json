@@ -503,7 +503,7 @@
     "openclaw": "clawhub install whisper",
     "hermes": "add the mcp_servers block from adapters/hermes/config-recipe.yaml to ~/.hermes/config.yaml",
     "opencode": "add {\"mcp\":{\"whisper\":{\"type\":\"local\",\"command\":[\"whisper\",\"mcp\"]}}} to opencode.json (native MCP, works today)",
-    "pi": "merge adapters/long-tail/pi/mcp.json into ~/.pi/agent/mcp.json (mcpServers)",
+    "pi": "pi install npm:whisper-pi",
     "devin": "add the whisper MCP server in Devin: Settings › Connections › MCP servers (command: whisper, args: mcp)",
     "swival": "drop .swival/mcp.json + .swival/skills/whisper/SKILL.md into your project (or swival --mcp-config <path>/mcp.json)",
     "qoder": "add the whisper MCP server in Qoder: Settings › MCP (command: whisper, args: mcp)"
@@ -534,7 +534,7 @@
     "openclaw": "STAGED",
     "hermes": "STAGED",
     "opencode": "STAGED",
-    "pi": "STAGED",
+    "pi": "LIVE",
     "devin": "STAGED",
     "swival": "STAGED",
     "qoder": "STAGED"
@@ -547,7 +547,7 @@
     "openclaw": "Rebuilt against the real openclaw/plugin-sdk and inspector-clean; publish to ClawHub (registry account required) is the remaining step.",
     "hermes": "The MCP recipe (config-recipe.yaml → ~/.hermes/config.yaml) is proven end-to-end on Hermes v0.18.2; the native Python plugin is fixed and pending a packaged publish.",
     "opencode": "The native MCP snippet in opencode.json works today (8 tools, egress proven); the npm @whisper/opencode plugin is fixed and pending publish.",
-    "pi": "Real add-step: merge the mcpServers block into ~/.pi/agent/mcp.json. No one-command install.",
+    "pi": "Native Pi extension published as npm `whisper-pi`: `pi install npm:whisper-pi` bridges the `whisper mcp` server into Pi. Proven end-to-end on a real Pi install (the published package installs, registers the tools, and whisper_verify returns a real DANE/JWS-verified result). Keyless verify/RDAP for everyone; the control plane + /128 egress with your key.",
     "swival": "Real add-step: drop .swival/mcp.json (MCP servers, same auto-discovery convention as skills) plus an UPPERCASE .swival/skills/whisper/SKILL.md into your project - or point --mcp-config at any config file.",
     "devin": "Hosted SaaS - MCP is added in the web UI (Settings › Connections › MCP servers); no install CLI exists.",
     "qoder": "Desktop GUI IDE - MCP is added in Settings (or .qoder/settings.local.json); no install CLI exists."

@@ -6,17 +6,31 @@ that harness's REAL mechanism - no fictional one-liners.
 
 | Harness | How to add it | Status |
 |---|---|---|
-| **Pi** | merge adapters/long-tail/pi/mcp.json into ~/.pi/agent/mcp.json (mcpServers) | ⚪ Staged |
+| **Pi** | pi install npm:whisper-pi | 🟢 Live |
 | **Swival** | drop .swival/mcp.json + .swival/skills/whisper/SKILL.md into your project (or swival --mcp-config <path>/mcp.json) | ⚪ Staged |
 | **Devin** | add the whisper MCP server in Devin: Settings › Connections › MCP servers (command: whisper, args: mcp) | ⚪ Staged |
 | **Qoder** | add the whisper MCP server in Qoder: Settings › MCP (command: whisper, args: mcp) | ⚪ Staged |
 
 ## Pi
 
-Pi reads MCP servers from `~/.pi/agent/mcp.json`. Merge the `mcpServers` block from
-[`pi/mcp.json`](pi/mcp.json) into that file (create it if missing). The `whisper mcp` tools then
-appear in Pi. Keyless verify/RDAP work with no key; set `WHISPER_API_KEY` (or `whisper login`)
-to unlock control + egress.
+One command - the native extension is published to npm as
+[`whisper-pi`](https://www.npmjs.com/package/whisper-pi)
+([source](https://github.com/whisper-sec/whisper-pi)):
+
+```
+pi install npm:whisper-pi
+```
+
+On start it launches `whisper mcp` and registers its tools with Pi natively - no separate MCP
+bridge, no config file to edit. Keyless verify/RDAP work with no key; set `WHISPER_API_KEY` (or
+`whisper login`) to unlock the control plane + `/128` egress. If the `whisper` CLI is not on
+PATH the extension is a silent no-op.
+
+_Alternative (only if you already run the community `pi-mcp-adapter`):_ that adapter reads MCP
+servers from files like `~/.pi/agent/mcp.json` or a project `.mcp.json`; merge the `mcpServers`
+block from [`pi/mcp.json`](pi/mcp.json) into one of those. Pi core itself does not read those
+files, so this path needs pi-mcp-adapter installed - the `whisper-pi` package above needs nothing
+extra.
 
 ## Swival
 

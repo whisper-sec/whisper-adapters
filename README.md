@@ -13,14 +13,14 @@ applied to real infrastructure.
 
 ## What you can install right now
 
-**🟢 Claude Code, Gemini CLI, Antigravity, OpenAI Codex, and GitHub Copilot CLI are live** - each
-installs and registers the `whisper mcp` server on the framework's own CLI (proven on a real
+**🟢 Claude Code, Gemini CLI, Antigravity, OpenAI Codex, GitHub Copilot CLI, and Pi are live** -
+each installs and registers the `whisper mcp` server on the framework's own CLI (proven on a real
 install), and the routable `/128` egress works. In-chat tool invocation on
 Gemini/Antigravity/Codex/Copilot additionally needs that framework's own login. The
-registry/hosted channels (OpenClaw, Hermes, OpenCode, and the long-tail) are **staged** (⚪):
-there's no one-command registry install yet, but each ships its **real add-step** (a config
-snippet or a manual UI step) - see the channel's README. **Read the Status column before you run
-a command.**
+registry/hosted channels (OpenClaw, Hermes, OpenCode, and the rest of the long-tail) are
+**staged** (⚪): there's no one-command registry install yet, but each ships its **real add-step**
+(a config snippet or a manual UI step) - see the channel's README. **Read the Status column before
+you run a command.**
 
 | Status | Framework | Install |
 |---|---|---|
@@ -29,8 +29,9 @@ a command.**
 | 🟢 Live | **Antigravity** | `agy plugin install https://github.com/whisper-sec/whisper-adapters` |
 | 🟢 Live | **OpenAI Codex** | `codex plugin marketplace add whisper-sec/whisper-adapters` then `codex plugin add whisper@whisper` |
 | 🟢 Live | **GitHub Copilot CLI** | `copilot plugin marketplace add whisper-sec/whisper-adapters` then `copilot plugin install whisper@whisper` |
+| 🟢 Live | **Pi** | `pi install npm:whisper-pi` |
 | ⚪ Staged | **OpenClaw**, **Hermes**, **OpenCode** | each has a real add-step - see its README under [`adapters/`](adapters/) |
-| ⚪ Staged | **Pi / Swival / Devin / Qoder** | see [`adapters/long-tail/`](adapters/long-tail/) |
+| ⚪ Staged | **Swival / Devin / Qoder** | see [`adapters/long-tail/`](adapters/long-tail/) |
 
 🟢 Live · ⚪ Staged (no one-command install yet; real add-step documented). Each adapter's own
 README carries its status badge + the copy-paste example. The full matrix is in

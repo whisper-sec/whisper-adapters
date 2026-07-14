@@ -247,8 +247,11 @@ function genRootMarketplace() {
 // These four don't take a JSON "plugin manifest" the way Claude/Codex/Copilot do. Each has a REAL
 // delivery mechanism (verified against the live tools); we ship exactly that and document the real
 // step, rather than a fictional one-liner:
-//   • Pi      - Pi extensions are JS/TS modules, but the CLI reads MCP servers from
-//               `~/.pi/agent/mcp.json`; ship that snippet.
+//   • Pi      - Pi loads JS/TS extensions declared in a package's `pi.extensions` field; MCP is
+//               NOT a native Pi resource type (Pi core does not read an mcp.json - the community
+//               pi-mcp-adapter does). So the real one-command install is the published npm
+//               package `whisper-pi`, a native extension that bridges `whisper mcp` into Pi.
+//               We still ship the raw mcp.json snippet as an alternative for pi-mcp-adapter users.
 //   • Swival  - a skill is auto-discovered from `.swival/skills/`|`~/.config/swival/skills/` and
 //               needs an UPPERCASE `SKILL.md`; MCP servers are read from `.swival/mcp.json` in
 //               the project (same auto-discovery convention as skills), or via `--mcp-config
@@ -338,8 +341,9 @@ verify/RDAP tools work with no API key; a Whisper key unlocks the control plane 
 **Honest status - read the badge before you run the command.**
 - ${statusBadge('claude-code')}: installable **now** - proven end-to-end on the real framework's
   own CLI (install, \`whisper mcp\` registration, and the routable \`/128\` egress). Claude Code,
-  Gemini CLI, Antigravity, OpenAI Codex, and GitHub Copilot CLI are all at this tier today.
-- ${statusBadge('pi')}: **staged** - the real add-step is documented and works, but there is
+  Gemini CLI, Antigravity, OpenAI Codex, GitHub Copilot CLI, and Pi (\`pi install npm:whisper-pi\`)
+  are all at this tier today.
+- ${statusBadge('opencode')}: **staged** - the real add-step is documented and works, but there is
   no one-command registry install yet; see the channel's README.
 
 | Status | Channel | Install |
@@ -565,10 +569,24 @@ that harness's REAL mechanism - no fictional one-liners.
 
 ## Pi
 
-Pi reads MCP servers from \`~/.pi/agent/mcp.json\`. Merge the \`mcpServers\` block from
-[\`pi/mcp.json\`](pi/mcp.json) into that file (create it if missing). The \`whisper mcp\` tools then
-appear in Pi. Keyless verify/RDAP work with no key; set \`WHISPER_API_KEY\` (or \`whisper login\`)
-to unlock control + egress.
+One command - the native extension is published to npm as
+[\`whisper-pi\`](https://www.npmjs.com/package/whisper-pi)
+([source](https://github.com/whisper-sec/whisper-pi)):
+
+\`\`\`
+pi install npm:whisper-pi
+\`\`\`
+
+On start it launches \`whisper mcp\` and registers its tools with Pi natively - no separate MCP
+bridge, no config file to edit. Keyless verify/RDAP work with no key; set \`WHISPER_API_KEY\` (or
+\`whisper login\`) to unlock the control plane + \`/128\` egress. If the \`whisper\` CLI is not on
+PATH the extension is a silent no-op.
+
+_Alternative (only if you already run the community \`pi-mcp-adapter\`):_ that adapter reads MCP
+servers from files like \`~/.pi/agent/mcp.json\` or a project \`.mcp.json\`; merge the \`mcpServers\`
+block from [\`pi/mcp.json\`](pi/mcp.json) into one of those. Pi core itself does not read those
+files, so this path needs pi-mcp-adapter installed - the \`whisper-pi\` package above needs nothing
+extra.
 
 ## Swival
 
