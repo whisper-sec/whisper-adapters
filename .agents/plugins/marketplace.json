@@ -1,0 +1,20 @@
+{
+  "name": "whisper",
+  "interface": {
+    "displayName": "Whisper"
+  },
+  "plugins": [
+    {
+      "name": "whisper",
+      "source": {
+        "source": "local",
+        "path": "./adapters/codex"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_USE"
+      },
+      "category": "Productivity"
+    }
+  ]
+}

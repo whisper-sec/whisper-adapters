@@ -7,13 +7,5 @@
     "url": "https://whisper.online"
   },
   "homepage": "https://whisper.online",
-  "license": "MIT",
-  "mcpServers": {
-    "whisper": {
-      "command": "whisper",
-      "args": [
-        "mcp"
-      ]
-    }
-  }
+  "license": "MIT"
 }

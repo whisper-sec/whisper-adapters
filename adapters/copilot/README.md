@@ -2,7 +2,7 @@
 
 Give any AI agent a real, routable, verifiable network identity - a Whisper IPv6 /128 it egresses from, and keyless tools to verify any peer.
 
-> **Status: 🟡 Beta** - in validation; the manifest ships in this public repo and installs from the GitHub URL, but it is not yet proven on a live install and may change. The Copilot CLI plugin format is still settling upstream - key names may change.
+> **Status: 🟢 Live** - installable now - proven on a real install of the framework's own CLI: the adapter installs and `whisper mcp` registers, and the routable /128 egress works. In-chat tool invocation additionally needs that framework's own account/login. Install + registration proven on Copilot CLI 1.0 (`copilot mcp get whisper` shows the server). In-chat use needs a Copilot subscription.
 
 ## Install (one line each)
 

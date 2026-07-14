@@ -9,5 +9,6 @@
         "mcp"
       ]
     }
-  }
+  },
+  "contextFileName": "adapters/gemini/GEMINI.md"
 }

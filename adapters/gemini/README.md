@@ -2,7 +2,7 @@
 
 Give any AI agent a real, routable, verifiable network identity - a Whisper IPv6 /128 it egresses from, and keyless tools to verify any peer.
 
-> **Status: 🟡 Beta** - in validation; the manifest ships in this public repo and installs from the GitHub URL, but it is not yet proven on a live install and may change.
+> **Status: 🟢 Live** - installable now - proven on a real install of the framework's own CLI: the adapter installs and `whisper mcp` registers, and the routable /128 egress works. In-chat tool invocation additionally needs that framework's own account/login. Whole-repo install proven on Gemini CLI 0.50 (`gemini mcp list` shows whisper Connected). Keyed tools need whisper CLI ≥ 0.129 and your Google login for in-chat use.
 
 ## Install (one line)
 
@@ -19,6 +19,11 @@ agy plugin install https://github.com/whisper-sec/whisper-adapters
 **Prerequisite:** the `whisper` CLI on your PATH (the adapter runs `whisper mcp` and,
 for egress, `whisper connect`). Install it: `curl -fsSL https://get.whisper.online | sh`
 (or see https://get.whisper.online).
+
+> **Keyed tier needs whisper CLI ≥ 0.129.0.** The keyless `whisper_verify` / `whisper_rdap`
+> tools work on any CLI; the control-plane tools (register / list / policy / logs / revoke /
+> egress-config) are exposed by `whisper mcp` only on **whisper CLI ≥ 0.129.0**. Upgrade with
+> `curl -fsSL https://get.whisper.online | sh`.
 
 **Two-tier (auth optional).** With **no API key** the keyless tools work for everyone -
 verify whether any address/hostname is a real Whisper agent (and whose) and read its RDAP. With

@@ -10,27 +10,27 @@ applied to real infrastructure.
 
 ## What you can install right now
 
-**🟢 Claude Code is live** - published here and end-to-end proven (the routable `/128` egress
-works). Everything else is **rolling out**: the Gemini/Codex/Copilot manifests ship in this repo
-and install from the GitHub URL but are still **in validation** (🟡), and the registry-published
-channels (OpenClaw, Hermes, OpenCode, and the long-tail) are **planned** (⚪) - their one-liners
-won't work until each is published and proven. **Read the Status column before you run a command.**
+**🟢 Claude Code, Gemini CLI, OpenAI Codex, and GitHub Copilot CLI are live** - each installs and
+registers the `whisper mcp` server on the framework's own CLI (proven on a real install), and the
+routable `/128` egress works. In-chat tool invocation on Gemini/Codex/Copilot additionally needs
+that framework's own login. The registry/hosted channels (OpenClaw, Hermes, OpenCode, and the
+long-tail) are **staged** (⚪): there's no one-command registry install yet, but each ships its
+**real add-step** (a config snippet or a manual UI step) - see the channel's README.
+**Read the Status column before you run a command.**
 
 | Status | Framework | Install |
 |---|---|---|
 | 🟢 Live | **Claude Code** | `/plugin marketplace add whisper-sec/whisper-adapters` then `/plugin install whisper@whisper` |
-| 🟡 Beta | **Gemini CLI** | `gemini extensions install https://github.com/whisper-sec/whisper-adapters` |
+| 🟢 Live | **Gemini CLI** | `gemini extensions install https://github.com/whisper-sec/whisper-adapters` |
+| 🟢 Live | **OpenAI Codex** | `codex plugin marketplace add whisper-sec/whisper-adapters` then `codex plugin add whisper@whisper` |
+| 🟢 Live | **GitHub Copilot CLI** | `copilot plugin marketplace add whisper-sec/whisper-adapters` then `copilot plugin install whisper@whisper` |
 | 🟡 Beta | **Antigravity** | `agy plugin install https://github.com/whisper-sec/whisper-adapters` |
-| 🟡 Beta | **OpenAI Codex** | `codex plugin marketplace add whisper-sec/whisper-adapters` then `codex plugin add whisper@whisper` |
-| 🟡 Beta | **GitHub Copilot CLI** | `copilot plugin marketplace add whisper-sec/whisper-adapters` then `copilot plugin install whisper@whisper` |
-| ⚪ Staged | **OpenClaw / ClawHub** | `clawhub install whisper` |
-| ⚪ Staged | **Hermes** | `hermes plugins install whisper-sec/whisper-hermes --enable` |
-| ⚪ Staged | **OpenCode** | add `"@whisper/opencode"` to the `plugin` array in `opencode.json` |
-| ⚪ Staged | **Pi / Devin / Swival / Qoder** | see [`adapters/long-tail/`](adapters/long-tail/) |
+| ⚪ Staged | **OpenClaw**, **Hermes**, **OpenCode** | each has a real add-step - see its README under [`adapters/`](adapters/) |
+| ⚪ Staged | **Pi / Swival / Devin / Qoder** | see [`adapters/long-tail/`](adapters/long-tail/) |
 
-🟢 Live · 🟡 Beta (in validation, may change) · ⚪ Staged (planned, not yet published). Each
-adapter's own README carries its status badge + the copy-paste example. The full matrix is in
-[`CHANNELS.md`](CHANNELS.md).
+🟢 Live · 🟡 Beta (not yet re-checked on a live install) · ⚪ Staged (no one-command install yet;
+real add-step documented). Each adapter's own README carries its status badge + the copy-paste
+example. The full matrix is in [`CHANNELS.md`](CHANNELS.md).
 
 ## Two-tier by design (auth is optional)
 

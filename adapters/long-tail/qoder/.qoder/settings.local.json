@@ -1,0 +1,10 @@
+{
+  "mcpServers": {
+    "whisper": {
+      "command": "whisper",
+      "args": [
+        "mcp"
+      ]
+    }
+  }
+}

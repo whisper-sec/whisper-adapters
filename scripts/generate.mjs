@@ -120,9 +120,14 @@ function genClaudeCode() {
 }
 
 // -- Gemini CLI extension (also serves Antigravity) --------------------------------------------
+// Gemini custom command -> TOML body (nested dir `whisper/` -> `/whisper:<name>`).
+function geminiToml(c) {
+  return `description = ${JSON.stringify(c.summary)}\nprompt = """\n${tomlEscape(c.body.replace(/\$ARGUMENTS/g, '{{args}}')).trimEnd()}\n"""\n`;
+}
 function genGemini() {
   const dir = join(ADAPTERS, 'gemini');
   freshDir(dir);
+  // Self-contained adapter extension (installable on its own via `gemini extensions link`).
   writeJSON(join(dir, 'gemini-extension.json'), {
     name: M.name,
     version: M.version,
@@ -131,15 +136,32 @@ function genGemini() {
     contextFileName: 'GEMINI.md',
   });
   write(join(dir, 'GEMINI.md'), WHISPER_MD);
-  // Gemini custom commands are TOML; nested dir -> `/whisper:<name>`.
-  for (const c of COMMANDS) {
-    const toml = `description = ${JSON.stringify(c.summary)}\nprompt = """\n${tomlEscape(c.body.replace(/\$ARGUMENTS/g, '{{args}}')).trimEnd()}\n"""\n`;
-    write(join(dir, 'commands', 'whisper', `${c.name}.toml`), toml);
-  }
+  for (const c of COMMANDS) write(join(dir, 'commands', 'whisper', `${c.name}.toml`), geminiToml(c));
   write(join(dir, 'README.md'), readmeGemini());
+
+  // ROOT extension manifest - so `gemini extensions install https://github.com/<repo>` (which
+  // installs the WHOLE repo and treats the repo ROOT as the extension) resolves to this adapter.
+  // Gemini reads gemini-extension.json at the extension root, discovers commands ONLY from
+  // <root>/commands/, and loads contextFileName (a subdir path is fine). Mirrors the Claude Code
+  // pattern of a root manifest that points into the adapter subdir.
+  writeJSON(join(ROOT, 'gemini-extension.json'), {
+    name: M.name,
+    version: M.version,
+    description: M.summary,
+    mcpServers,
+    contextFileName: 'adapters/gemini/GEMINI.md',
+  });
+  const rootCommands = join(ROOT, 'commands');
+  rmSync(rootCommands, { recursive: true, force: true });
+  for (const c of COMMANDS) write(join(rootCommands, 'whisper', `${c.name}.toml`), geminiToml(c));
 }
 
 // -- OpenAI Codex plugin -----------------------------------------------------------------------
+// The Codex `.codex-plugin/plugin.json` (inline stdio mcpServers) is schema-valid and is what
+// Codex runs. What was missing is the marketplace INDEX: Codex discovers plugins from a repo-root
+// `.agents/plugins/marketplace.json`, so `codex plugin marketplace add <repo>` + `codex plugin add
+// whisper@whisper` can find and install this adapter. (Proven on Codex CLI 0.144: `codex mcp list`
+// then shows `whisper … enabled`.)
 function genCodex() {
   const dir = join(ADAPTERS, 'codex');
   freshDir(dir);
@@ -154,9 +176,28 @@ function genCodex() {
   });
   write(join(dir, 'WHISPER.md'), WHISPER_MD);
   write(join(dir, 'README.md'), readmeCodex());
+
+  // ROOT marketplace index (Codex searches the repo root for `.agents/plugins/marketplace.json`).
+  writeJSON(join(ROOT, '.agents', 'plugins', 'marketplace.json'), {
+    name: M.name,
+    interface: { displayName: M.displayName },
+    plugins: [{
+      name: M.name,
+      source: { source: 'local', path: './adapters/codex' },
+      // authentication must be ON_INSTALL | ON_USE (never NONE); the whisper key is used on-use.
+      policy: { installation: 'AVAILABLE', authentication: 'ON_USE' },
+      category: 'Productivity',
+    }],
+  });
 }
 
 // -- GitHub Copilot CLI plugin -----------------------------------------------------------------
+// Copilot does NOT read `mcpServers` embedded in `.copilot-plugin/plugin.json` - it reads a
+// SEPARATE `.mcp.json` in the plugin dir (Claude-Code-style layout) and indexes plugins from a
+// repo-root `marketplace.json`. So: plugin.json carries metadata only, `.mcp.json` carries the
+// server, and the root `marketplace.json` points at the adapter. (Proven on Copilot CLI 1.0:
+// `copilot plugin marketplace add <repo>` + `copilot plugin install whisper@whisper` then
+// `copilot mcp get whisper` shows `Command: whisper mcp, Source: Plugin`.)
 function genCopilot() {
   const dir = join(ADAPTERS, 'copilot');
   freshDir(dir);
@@ -167,35 +208,56 @@ function genCopilot() {
     author,
     homepage: M.homepage,
     license: M.license,
-    mcpServers,
   });
+  // Separate MCP config - this is where Copilot actually reads the `whisper mcp` server.
+  writeJSON(join(dir, '.mcp.json'), { mcpServers });
   write(join(dir, 'WHISPER.md'), WHISPER_MD);
   write(join(dir, 'README.md'), readmeCopilot());
+
+  // ROOT marketplace index (Copilot searches the repo root for `marketplace.json`).
+  writeJSON(join(ROOT, 'marketplace.json'), {
+    name: M.name,
+    owner: { name: author.name, url: author.url },
+    metadata: { description: M.descriptionShort, version: M.version },
+    plugins: [{
+      name: M.name,
+      source: './adapters/copilot',
+      description: M.summary,
+      version: M.version,
+      author,
+      homepage: M.homepage,
+      license: M.license,
+    }],
+  });
 }
 
-// -- Long-tail thin adapters (pi / devin / swival / qoder) -------------------------------------
+// -- Long-tail thin adapters (pi / swival / devin / qoder) -------------------------------------
+// These four don't take a JSON "plugin manifest" the way Claude/Codex/Copilot do. Each has a REAL
+// delivery mechanism (verified against the live tools); we ship exactly that and document the real
+// step, rather than a fictional one-liner:
+//   • Pi      - Pi extensions are JS/TS modules, but the CLI reads MCP servers from
+//               `~/.pi/agent/mcp.json`; ship that snippet.
+//   • Swival  - a skill is auto-discovered from `.swival/skills/`|`~/.config/swival/skills/` and
+//               needs an UPPERCASE `SKILL.md`; MCP loads via `--mcp-config FILE` or a project
+//               `.mcp.json`. Ship both.
+//   • Devin   - hosted SaaS; MCP is added in the web UI (no install CLI). Ship the server snippet.
+//   • Qoder   - desktop GUI IDE; MCP via Settings UI / `.qoder/settings.local.json`. Ship the snippet.
 function genLongTail() {
   const dir = join(ADAPTERS, 'long-tail');
   freshDir(dir);
-  // Pi harness extension.
-  writeJSON(join(dir, 'pi', 'pi-extension', 'extension.json'), {
-    name: M.name, version: M.version, description: M.summary, mcpServers, contextFile: 'WHISPER.md',
-  });
+  // Pi - copy this block into ~/.pi/agent/mcp.json (mcpServers).
+  writeJSON(join(dir, 'pi', 'mcp.json'), { mcpServers });
   write(join(dir, 'pi', 'WHISPER.md'), WHISPER_MD);
-  // Devin plugin.
-  writeJSON(join(dir, 'devin', '.devin-plugin', 'plugin.json'), {
-    name: M.name, version: M.version, description: M.summary, mcpServers,
-  });
-  write(join(dir, 'devin', 'WHISPER.md'), WHISPER_MD);
-  // Swival skill (git-URL add).
-  write(join(dir, 'swival', 'skills', 'whisper', 'skill.md'),
+  // Swival - UPPERCASE SKILL.md auto-discovered from a skills dir, + an MCP config for --mcp-config.
+  write(join(dir, 'swival', '.swival', 'skills', 'whisper', 'SKILL.md'),
     `---\nname: whisper\ndescription: ${JSON.stringify(M.descriptionShort)}\n---\n\n${WHISPER_MD}`);
-  writeJSON(join(dir, 'swival', 'skills', 'whisper', 'mcp.json'), { mcpServers });
-  // Qoder plugin + rules.
-  writeJSON(join(dir, 'qoder', '.qoder-plugin', 'plugin.json'), {
-    name: M.name, version: M.version, description: M.summary, mcpServers,
-  });
-  write(join(dir, 'qoder', '.qoder', 'rules', 'whisper.md'), WHISPER_MD);
+  writeJSON(join(dir, 'swival', '.mcp.json'), { mcpServers });
+  // Devin - hosted; the MCP server block to paste into Settings › Connections › MCP servers.
+  writeJSON(join(dir, 'devin', 'mcp.json'), { mcpServers });
+  write(join(dir, 'devin', 'WHISPER.md'), WHISPER_MD);
+  // Qoder - GUI IDE; the MCP server block for Settings / .qoder/settings.local.json.
+  writeJSON(join(dir, 'qoder', '.qoder', 'settings.local.json'), { mcpServers });
+  write(join(dir, 'qoder', 'WHISPER.md'), WHISPER_MD);
   write(join(dir, 'README.md'), readmeLongTail());
 }
 
@@ -221,18 +283,27 @@ function syncCodeAdapters() {
       keylessTools: M.mcp.keylessTools, keyedTools: M.mcp.keyedTools,
     }, NOTE);
   }
-  // Keep the hermes MCP recipe in lockstep too.
+  // Keep the hermes MCP recipe in lockstep too. PROVEN end-to-end on self-hosted Hermes v0.18.2
+  // (2 keyless / 8 keyed tools, /128 egress, a real agent loop routed a call to whisper_verify).
+  // Two things Hermes needs that ambient env does NOT provide: Hermes does NOT forward the shell
+  // environment to stdio MCP subprocesses, so `export WHISPER_API_KEY` alone stays at 2 tools.
+  // The keyed tiers that work: (a) `whisper login` (a key file read via HOME), or (b) an explicit
+  // `env:` block on the server (shown below). `transport:` isn't in Hermes' MCP schema - omit it.
   const hermesRecipe = join(ADAPTERS, 'hermes', 'config-recipe.yaml');
   if (existsSync(dirname(hermesRecipe))) {
     write(hermesRecipe,
 `# Add this block to ~/.hermes/config.yaml under mcp_servers, then restart Hermes.
 # Hermes auto-registers each Whisper tool as mcp_whisper_<tool>. Keyless verify/RDAP work with
-# no key; set WHISPER_API_KEY in Hermes' environment to unlock the control + egress tools.
+# no key (2 tools). To unlock the control + egress tools (8 tools), give the server your key one
+# of two ways - Hermes does NOT forward your shell environment to MCP subprocesses:
+#   1. run \`whisper login\` once (writes a key file the CLI reads via HOME), OR
+#   2. uncomment the \`env:\` block below and paste your key there.
 mcp_servers:
   ${M.mcp.id}:
     command: ${M.mcp.command}
     args: ${JSON.stringify(M.mcp.args)}
-    transport: ${M.mcp.transport}
+    # env:
+    #   WHISPER_API_KEY: "whisper_live_your_key_here"
 `);
   }
 }
@@ -249,11 +320,12 @@ Every adapter is generated from one source of truth (\`source/\`) and is two-tie
 verify/RDAP tools work with no API key; a Whisper key unlocks the control plane + \`/128\` egress.
 
 **Honest status - read the badge before you run the command.**
-- ${statusBadge('claude-code')}: installable **now** (published + end-to-end proven).
-- ${statusBadge('gemini')}: the manifest ships here and installs from the GitHub URL, but it is
-  **in validation** - not yet proven on a live install and may change.
-- ${statusBadge('pi')}: **planned** - needs a separate registry publish + a live e2e before the
-  one-liner works; do not treat it as working yet.
+- ${statusBadge('claude-code')}: installable **now** - proven end-to-end on the real CLI (install,
+  \`whisper mcp\` registration, and the routable \`/128\` egress).
+- ${statusBadge('antigravity')}: the manifest ships and installs from the GitHub URL, but this
+  sibling target is **not yet re-checked on a live install** and may change.
+- ${statusBadge('pi')}: **staged** - the real add-step is documented and works, but there is no
+  one-command registry install yet; see the channel's README.
 
 | Status | Channel | Install |
 |---|---|---|
@@ -374,6 +446,11 @@ agy plugin install https://github.com/${M.publicRepo}
 
 ${prereq()}
 
+> **Keyed tier needs whisper CLI ≥ 0.129.0.** The keyless \`whisper_verify\` / \`whisper_rdap\`
+> tools work on any CLI; the control-plane tools (register / list / policy / logs / revoke /
+> egress-config) are exposed by \`whisper mcp\` only on **whisper CLI ≥ 0.129.0**. Upgrade with
+> \`curl -fsSL https://get.whisper.online | sh\`.
+
 ${twoTierBlurb()}
 
 ## What you get
@@ -458,20 +535,43 @@ Learn more: ${M.homepage}
 function readmeLongTail() {
   return `# Whisper long-tail adapters
 
-Thin adapters for smaller agent harnesses, all generated from the same source of truth. Each
-bundles the \`whisper mcp\` server (keyless verify/RDAP; control + egress with a key) and the
-\`WHISPER.md\` context.
+Thin adapters for smaller agent harnesses, all generated from the same source of truth. Each wires
+the \`whisper mcp\` server (keyless verify/RDAP; control + egress with a key) into the harness via
+that harness's REAL mechanism - no fictional one-liners.
 
-> **All four are ${statusBadge('pi')} - planned.** The manifests live in this repo, but each
-> harness needs a separate registry publish + a live end-to-end run before its one-liner works.
-> Rolling out one at a time.
-
-| Harness | Install | Status |
+| Harness | How to add it | Status |
 |---|---|---|
-| **Pi** | \`${M.oneLiners.pi}\` | ${statusBadge('pi')} |
-| **Devin** | \`${M.oneLiners.devin}\` | ${statusBadge('devin')} |
-| **Swival** | \`${M.oneLiners.swival}\` | ${statusBadge('swival')} |
-| **Qoder** | \`${M.oneLiners.qoder}\` | ${statusBadge('qoder')} |
+| **Pi** | ${M.oneLiners.pi} | ${statusBadge('pi')} |
+| **Swival** | ${M.oneLiners.swival} | ${statusBadge('swival')} |
+| **Devin** | ${M.oneLiners.devin} | ${statusBadge('devin')} |
+| **Qoder** | ${M.oneLiners.qoder} | ${statusBadge('qoder')} |
+
+## Pi
+
+Pi reads MCP servers from \`~/.pi/agent/mcp.json\`. Merge the \`mcpServers\` block from
+[\`pi/mcp.json\`](pi/mcp.json) into that file (create it if missing). The \`whisper mcp\` tools then
+appear in Pi. Keyless verify/RDAP work with no key; set \`WHISPER_API_KEY\` (or \`whisper login\`)
+to unlock control + egress.
+
+## Swival
+
+A Swival skill is auto-discovered from \`.swival/skills/\`, \`.agents/skills/\`, or
+\`~/.config/swival/skills/\` and needs an UPPERCASE \`SKILL.md\`. Drop
+[\`swival/.swival/skills/whisper/SKILL.md\`](swival/.swival/skills/whisper/SKILL.md) into one of
+those dirs. For the tools, point Swival at the MCP config with \`swival --mcp-config <path>/.mcp.json\`
+(or place a project \`.mcp.json\` - see [\`swival/.mcp.json\`](swival/.mcp.json)).
+
+## Devin (hosted)
+
+Devin is a hosted SaaS - there is no install CLI. Add the server in the web UI under
+**Settings › Connections › MCP servers**: command \`whisper\`, args \`mcp\` (see
+[\`devin/mcp.json\`](devin/mcp.json)).
+
+## Qoder (desktop IDE)
+
+Qoder is a desktop GUI. Add the server via **Settings › MCP** (or drop the block into
+\`.qoder/settings.local.json\`): command \`whisper\`, args \`mcp\` (see
+[\`qoder/.qoder/settings.local.json\`](qoder/.qoder/settings.local.json)).
 
 ${prereq()}
 

@@ -1,19 +1,42 @@
 # Whisper long-tail adapters
 
-Thin adapters for smaller agent harnesses, all generated from the same source of truth. Each
-bundles the `whisper mcp` server (keyless verify/RDAP; control + egress with a key) and the
-`WHISPER.md` context.
+Thin adapters for smaller agent harnesses, all generated from the same source of truth. Each wires
+the `whisper mcp` server (keyless verify/RDAP; control + egress with a key) into the harness via
+that harness's REAL mechanism - no fictional one-liners.
 
-> **All four are ⚪ Staged - planned.** The manifests live in this repo, but each
-> harness needs a separate registry publish + a live end-to-end run before its one-liner works.
-> Rolling out one at a time.
-
-| Harness | Install | Status |
+| Harness | How to add it | Status |
 |---|---|---|
-| **Pi** | `pi install git:github.com/whisper-sec/whisper-adapters` | ⚪ Staged |
-| **Devin** | `devin plugins install whisper-sec/whisper-adapters` | ⚪ Staged |
-| **Swival** | `swival skills add --global https://github.com/whisper-sec/whisper-adapters` | ⚪ Staged |
-| **Qoder** | `copy .qoder-plugin/plugin.json into your project` | ⚪ Staged |
+| **Pi** | merge adapters/long-tail/pi/mcp.json into ~/.pi/agent/mcp.json (mcpServers) | ⚪ Staged |
+| **Swival** | swival --mcp-config <path>/.mcp.json  (or drop SKILL.md into ~/.config/swival/skills/whisper/) | ⚪ Staged |
+| **Devin** | add the whisper MCP server in Devin: Settings › Connections › MCP servers (command: whisper, args: mcp) | ⚪ Staged |
+| **Qoder** | add the whisper MCP server in Qoder: Settings › MCP (command: whisper, args: mcp) | ⚪ Staged |
+
+## Pi
+
+Pi reads MCP servers from `~/.pi/agent/mcp.json`. Merge the `mcpServers` block from
+[`pi/mcp.json`](pi/mcp.json) into that file (create it if missing). The `whisper mcp` tools then
+appear in Pi. Keyless verify/RDAP work with no key; set `WHISPER_API_KEY` (or `whisper login`)
+to unlock control + egress.
+
+## Swival
+
+A Swival skill is auto-discovered from `.swival/skills/`, `.agents/skills/`, or
+`~/.config/swival/skills/` and needs an UPPERCASE `SKILL.md`. Drop
+[`swival/.swival/skills/whisper/SKILL.md`](swival/.swival/skills/whisper/SKILL.md) into one of
+those dirs. For the tools, point Swival at the MCP config with `swival --mcp-config <path>/.mcp.json`
+(or place a project `.mcp.json` - see [`swival/.mcp.json`](swival/.mcp.json)).
+
+## Devin (hosted)
+
+Devin is a hosted SaaS - there is no install CLI. Add the server in the web UI under
+**Settings › Connections › MCP servers**: command `whisper`, args `mcp` (see
+[`devin/mcp.json`](devin/mcp.json)).
+
+## Qoder (desktop IDE)
+
+Qoder is a desktop GUI. Add the server via **Settings › MCP** (or drop the block into
+`.qoder/settings.local.json`): command `whisper`, args `mcp` (see
+[`qoder/.qoder/settings.local.json`](qoder/.qoder/settings.local.json)).
 
 **Prerequisite:** the `whisper` CLI on your PATH (the adapter runs `whisper mcp` and,
 for egress, `whisper connect`). Install it: `curl -fsSL https://get.whisper.online | sh`
