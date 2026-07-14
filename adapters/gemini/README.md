@@ -47,7 +47,7 @@ policy, read logs, revoke - and this project can **egress from its `/128`**.
 | `whisper_egress_config` | with key | Ready-to-run proxy/env config to egress from an agent's /128. |
 
 - **Context:** `GEMINI.md` (loaded as the extension's context file).
-- **Commands:** `/whisper:verify`, `/whisper:identity`, `/whisper:connect`, `/whisper:policy`, `/whisper:logs`.
+- **Commands:** `/whisper:verify`, `/whisper:identity`, `/whisper:connect`, `/whisper:policy`, `/whisper:logs`, `/whisper:assess`, `/whisper:graph`.
 
 ## Try it
 

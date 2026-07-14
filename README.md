@@ -1,11 +1,14 @@
 # Whisper agent-framework adapters
 
 Whisper gives an AI agent a **real network identity**: a routable IPv6 `/128` it egresses from,
-that reverse-DNS, RDAP, DANE and DNSSEC all resolve back to it - so any peer can verify *who* an
-agent is, and an operator can govern *what* it may reach.
+that reverse-DNS, RDAP, DANE and DNSSEC all resolve back to it, so any peer can verify *who* an
+agent is, and an operator can govern *what* it may reach. The same platform lets an agent
+**query the whisper.security graph**: 3.67B nodes and 30.8B relationships of live internet
+infrastructure, with 3.86M threat indicators, so it can verify not just a peer's identity but the
+posture of anything it talks to.
 
-This repo makes Whisper **one native command away** in every major agent framework. One source of
-truth, thin generated adapters - the same model that lets a good ruleset be everywhere at once,
+This repo makes both **one native command away** in every major agent framework. One source of
+truth, thin generated adapters, the same model that lets a good ruleset be everywhere at once,
 applied to real infrastructure.
 
 ## What you can install right now
@@ -36,12 +39,14 @@ example. The full matrix is in [`CHANNELS.md`](CHANNELS.md).
 
 Every adapter follows the Robustness Principle: be liberal in what you accept.
 
-- **No API key** → the keyless tools work for everyone: verify whether any address or hostname is
-  a real Whisper agent (`whisper_verify`), and read its RDAP registration (`whisper_rdap`).
-- **With a Whisper API key** (`WHISPER_API_KEY` in the client's environment, or `whisper login`) →
-  the full control plane unlocks - mint a named agent and get its routable `/128`, list agents,
-  set resolver policy, read logs, revoke, get the egress config - and the session can **egress
-  from its `/128`**.
+- **No API key** the keyless surface works for everyone: verify whether any address or hostname is
+  a real Whisper agent (`whisper_verify`), read its RDAP registration (`whisper_rdap`), and
+  **assess or identify any host against the security graph** (`/whisper:assess`).
+- **With a Whisper API key** (`WHISPER_API_KEY` in the client's environment, or `whisper login`)
+  the full control plane unlocks: mint a named agent and get its routable `/128`, list agents,
+  set resolver policy, read logs, revoke, get the egress config, the session can **egress
+  from its `/128`**, and you can run **raw Cypher and the full recipe library** over the graph
+  (`/whisper:graph`).
 
 A keyless-only adapter would be half-baked; every adapter here delivers both halves.
 
@@ -93,14 +98,35 @@ Add a framework = add one emitter in `generate.mjs`. Change a tool description o
 | `whisper_revoke` | with key | Tear an agent down (irreversible) |
 | `whisper_egress_config` | with key | Ready-to-run proxy/env config to egress from an agent's `/128` |
 
+## The security graph
+
+Every adapter also carries the **graph surface**: query the whisper.security graph (3.67B nodes,
+30.8B relationships, 3.86M threat indicators) over one public endpoint,
+`https://graph.whisper.security/api/query`. No MCP tool is needed, so even non-MCP hosts reach it
+with a shell, and the same two tiers apply.
+
+- **Keyless.** `/whisper:assess <host|ip|domain>` returns threat posture, operator, and why, for
+  any target, with no key. The enrichment procedures (`assess`, `identify`, `explain`, `variants`,
+  `walk`, `origins`, `history`, `db-schema`) all answer keyless up to a small taste cap.
+- **With your key.** `/whisper:graph <recipe|cypher>` runs a named recipe from the catalog or your
+  own Cypher over the whole graph. Multi-step `flow` recipes stream from the run endpoint.
+
+The full catalog of 29 recipes ships as [`recipes.json`](recipes.json) in the repo root and in
+every adapter directory, each recipe with its Cypher or slug, access tier, and doc link, derived
+from the canonical Whisper catalog. Graph docs:
+[procedures](https://www.whisper.security/docs/whisper-graph/procedures) ·
+[Cypher API](https://www.whisper.security/docs/cypher-api) ·
+[recipes](https://www.whisper.security/docs/recipes).
+
 ## Security
 
-This repo is the **public client surface only** - no API keys, no credentials, no internal
+This repo is the **public client surface only**: no API keys, no credentials, no internal
 infrastructure. Every adapter simply launches the `whisper` CLI (`whisper mcp` for tools,
-`whisper connect` for egress); **no host addresses are embedded in any manifest**. The CLI reaches
-Whisper's public endpoints only (`whisper.online`, `graph.whisper.security`, `mcp.whisper.security`).
-Your API key is read at runtime from your environment or the `whisper login` key file on your own
-machine - never stored here. See [`SECURITY.md`](SECURITY.md); report issues to
-security@whisper.security.
+`whisper connect` for egress) or POSTs to the public graph endpoint; **no host addresses are
+embedded in any manifest**. The client reaches Whisper's public endpoints only
+(`whisper.online`, `graph.whisper.security`, `console.whisper.security`, `www.whisper.security`,
+`mcp.whisper.security`). Your API key is read at runtime from your environment or the
+`whisper login` key file on your own machine, never stored here. See [`SECURITY.md`](SECURITY.md);
+report issues to security@whisper.security.
 
 Learn more: https://whisper.online

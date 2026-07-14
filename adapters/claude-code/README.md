@@ -36,7 +36,7 @@ policy, read logs, revoke - and this project can **egress from its `/128`**.
 | `whisper_revoke` | with key | Tear an agent down (irreversible). |
 | `whisper_egress_config` | with key | Ready-to-run proxy/env config to egress from an agent's /128. |
 
-- **Slash commands:** `/whisper:verify`, `/whisper:identity`, `/whisper:connect`, `/whisper:policy`, `/whisper:logs`.
+- **Slash commands:** `/whisper:verify`, `/whisper:identity`, `/whisper:connect`, `/whisper:policy`, `/whisper:logs`, `/whisper:assess`, `/whisper:graph`.
 - **SessionStart egress hook:** with a key, each session provisions/attaches a routable `/128`
   and brings this project's egress up through it (idempotent, non-blocking); with no key it is a
   silent no-op and the keyless tools still work.

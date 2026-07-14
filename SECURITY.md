@@ -10,6 +10,8 @@ Whisper's public endpoints only:
 - `whisper.online`
 - `graph.whisper.security`
 - `mcp.whisper.security`
+- `console.whisper.security`
+- `www.whisper.security`
 
 There is no internal infrastructure, no credential, and no proprietary backend anywhere in this
 repository. Your Whisper API key is never stored here - it is read at runtime from your
